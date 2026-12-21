@@ -4,15 +4,21 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_text_styles.dart';
 
-/// Compact numeric count badge (e.g. for notifications, queues, or tabs).
+/// Compact numeric count or dot badge (e.g. for notifications, queues, or tabs).
 class AppBadge extends StatelessWidget {
-  /// Creates an [AppBadge].
+  /// Creates a numeric [AppBadge].
   const AppBadge({
     required this.count,
     this.maxCount = 99,
     this.tone = StatusTone.danger,
     super.key,
-  });
+  }) : _isDot = false;
+
+  /// Creates an 8 dp unread indicator dot badge without a number.
+  const AppBadge.dot({this.tone = StatusTone.danger, super.key})
+    : count = 1,
+      maxCount = 99,
+      _isDot = true;
 
   /// Integer count displayed inside the badge.
   final int count;
@@ -23,12 +29,26 @@ class AppBadge extends StatelessWidget {
   /// Clinical tone; defaults to [StatusTone.danger] for attention counts.
   final StatusTone tone;
 
+  final bool _isDot;
+
   @override
   Widget build(BuildContext context) {
-    if (count <= 0) return const SizedBox.shrink();
-
     final colors = context.appColors;
     final toneColors = colors.status(tone);
+
+    if (_isDot) {
+      return Container(
+        width: 8,
+        height: 8,
+        decoration: BoxDecoration(
+          color: toneColors.text,
+          shape: BoxShape.circle,
+          border: Border.all(color: colors.surface, width: 1.5),
+        ),
+      );
+    }
+
+    if (count <= 0) return const SizedBox.shrink();
     final label = count > maxCount ? '$maxCount+' : '$count';
 
     return Container(
