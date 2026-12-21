@@ -26,6 +26,7 @@ class AppIconButton extends StatelessWidget {
     this.tooltip,
     this.semanticLabel,
     this.badgeCount,
+    this.showDot = false,
     this.variant = AppIconButtonVariant.plain,
     this.iconSize = AppSpacing.iconLg,
     this.iconColor,
@@ -46,6 +47,9 @@ class AppIconButton extends StatelessWidget {
 
   /// Optional count badge shown when greater than zero.
   final int? badgeCount;
+
+  /// Displays a compact indicator dot when true and [badgeCount] is unset.
+  final bool showDot;
 
   /// Surface style variant.
   final AppIconButtonVariant variant;
@@ -100,7 +104,9 @@ class AppIconButton extends StatelessWidget {
         children: <Widget>[
           Icon(icon, size: iconSize, color: foreground),
           if (badgeCount != null && badgeCount! > 0)
-            Positioned(right: -6, top: -6, child: AppBadge(count: badgeCount!)),
+            Positioned(right: -6, top: -6, child: AppBadge(count: badgeCount!))
+          else if (showDot)
+            const Positioned(right: 0, top: 0, child: AppBadge.dot()),
         ],
       ),
     );
