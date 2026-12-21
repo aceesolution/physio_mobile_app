@@ -11,11 +11,14 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   const AppAppBar({
     required this.title,
     this.subtitle,
+    this.subtitleWidget,
+    this.onTitleTap,
     this.leading,
     this.actions,
     this.bottom,
     this.centerTitle = false,
     this.automaticallyImplyLeading = true,
+    this.toolbarHeight = AppSpacing.appBarHeight,
     super.key,
   });
 
@@ -24,6 +27,12 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Optional secondary subtitle displayed directly beneath [title].
   final String? subtitle;
+
+  /// Optional custom subtitle widget (e.g. tappable branch selector).
+  final Widget? subtitleWidget;
+
+  /// Optional tap callback applied across the title/subtitle block (48+ dp).
+  final VoidCallback? onTitleTap;
 
   /// Optional custom leading widget (e.g. back or menu button).
   final Widget? leading;
@@ -40,15 +49,75 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Automatically shows a back/drawer button when appropriate.
   final bool automaticallyImplyLeading;
 
+  /// App bar toolbar height (defaults to [AppSpacing.appBarHeight]).
+  final double toolbarHeight;
+
   @override
-  Size get preferredSize => Size.fromHeight(
-    AppSpacing.appBarHeight + (bottom?.preferredSize.height ?? 0),
-  );
+  Size get preferredSize =>
+      Size.fromHeight(toolbarHeight + (bottom?.preferredSize.height ?? 0));
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
+
+    final Widget? effectiveSubtitle =
+        subtitleWidget ??
+        (subtitle != null && subtitle!.isNotEmpty
+            ? Text(
+                subtitle!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: (textTheme.bodySmall ?? const TextStyle()).copyWith(
+                  color: colors.textSecondary,
+                ),
+              )
+            : null);
+
+    Widget titleBlock = effectiveSubtitle != null
+        ? Column(
+            crossAxisAlignment: centerTitle
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: (textTheme.headlineSmall ?? const TextStyle()).copyWith(
+                  color: colors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 2),
+              effectiveSubtitle,
+            ],
+          )
+        : Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: (textTheme.headlineSmall ?? const TextStyle()).copyWith(
+              color: colors.textPrimary,
+            ),
+          );
+
+    if (onTitleTap != null) {
+      titleBlock = InkWell(
+        onTap: onTitleTap,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AppSpacing.minTouchTarget,
+          ),
+          child: Align(
+            alignment: centerTitle ? Alignment.center : Alignment.centerLeft,
+            widthFactor: 1.0,
+            child: titleBlock,
+          ),
+        ),
+      );
+    }
 
     return AppBar(
       backgroundColor: colors.surface,
@@ -56,7 +125,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
       surfaceTintColor: colors.surface.withValues(alpha: 0.0),
       elevation: 0,
       scrolledUnderElevation: 0,
-      toolbarHeight: AppSpacing.appBarHeight,
+      toolbarHeight: toolbarHeight,
       centerTitle: centerTitle,
       automaticallyImplyLeading: automaticallyImplyLeading,
       systemOverlayStyle: AppSystemUi.overlayStyle,
@@ -64,38 +133,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: actions,
       bottom: bottom,
       shape: Border(bottom: BorderSide(color: colors.border)),
-      title: subtitle != null && subtitle!.isNotEmpty
-          ? Column(
-              crossAxisAlignment: centerTitle
-                  ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: (textTheme.headlineSmall ?? const TextStyle())
-                      .copyWith(color: colors.textPrimary),
-                ),
-                Text(
-                  subtitle!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: (textTheme.bodySmall ?? const TextStyle()).copyWith(
-                    color: colors.textSecondary,
-                  ),
-                ),
-              ],
-            )
-          : Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: (textTheme.headlineSmall ?? const TextStyle()).copyWith(
-                color: colors.textPrimary,
-              ),
-            ),
+      title: titleBlock,
     );
   }
 }
