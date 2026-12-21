@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
@@ -51,6 +53,7 @@ class AppBottomSheet extends StatelessWidget {
     bool showCloseButton = false,
     bool isDismissible = true,
     bool enableDrag = true,
+    bool enableBlur = false,
     EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(
       AppSpacing.pageMargin,
       0,
@@ -59,6 +62,66 @@ class AppBottomSheet extends StatelessWidget {
     ),
   }) {
     final colors = context.appColors;
+    Widget buildSheet(BuildContext sheetContext) => AppBottomSheet(
+      title: title,
+      trailing: trailing,
+      closeTooltip: closeTooltip,
+      showCloseButton: showCloseButton,
+      padding: padding,
+      child: builder(sheetContext),
+    );
+
+    if (enableBlur) {
+      return showGeneralDialog<T>(
+        context: context,
+        barrierDismissible: isDismissible,
+        barrierLabel:
+            closeTooltip ??
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: colors.scrim,
+        transitionDuration: const Duration(milliseconds: 220),
+        pageBuilder: (sheetContext, _, _) => SafeArea(
+          bottom: false,
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Material(
+              type: MaterialType.transparency,
+              child: buildSheet(sheetContext),
+            ),
+          ),
+        ),
+        transitionBuilder: (_, animation, _, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          );
+          return Stack(
+            children: <Widget>[
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: FadeTransition(
+                    opacity: curved,
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                ),
+              ),
+              SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 1),
+                  end: Offset.zero,
+                ).animate(curved),
+                child: child,
+              ),
+            ],
+          );
+        },
+      );
+    }
+
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
@@ -73,14 +136,7 @@ class AppBottomSheet extends StatelessWidget {
           top: Radius.circular(AppSpacing.radiusSheet),
         ),
       ),
-      builder: (sheetContext) => AppBottomSheet(
-        title: title,
-        trailing: trailing,
-        closeTooltip: closeTooltip,
-        showCloseButton: showCloseButton,
-        padding: padding,
-        child: builder(sheetContext),
-      ),
+      builder: buildSheet,
     );
   }
 
