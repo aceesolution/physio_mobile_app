@@ -19,6 +19,7 @@ class AppBottomActionBar extends StatelessWidget {
     this.isSecondaryLoading = false,
     this.isSecondaryEnabled = true,
     this.respectKeyboardInsets = true,
+    this.header,
     super.key,
   });
 
@@ -53,6 +54,10 @@ class AppBottomActionBar extends StatelessWidget {
   /// `bottomNavigationBar` slot.
   final bool respectKeyboardInsets;
 
+  /// Optional summary widget rendered above the button row (e.g. booking slot
+  /// or invoice total summary).
+  final Widget? header;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -60,6 +65,59 @@ class AppBottomActionBar extends StatelessWidget {
         ? MediaQuery.viewInsetsOf(context).bottom
         : 0.0;
     final hasSecondary = secondaryLabel != null && secondaryLabel!.isNotEmpty;
+
+    final buttons = hasSecondary
+        ? LayoutBuilder(
+            builder: (context, constraints) {
+              final textScale = MediaQuery.textScalerOf(context).scale(1);
+              final stackVertically =
+                  constraints.maxWidth < 290 ||
+                  (textScale > 1.2 &&
+                      (primaryLabel.length + secondaryLabel!.length) > 24);
+
+              final secondaryButton = AppButton(
+                label: secondaryLabel!,
+                variant: AppButtonVariant.secondary,
+                isLoading: isSecondaryLoading,
+                isFullWidth: true,
+                onPressed: isSecondaryEnabled ? onSecondary : null,
+              );
+              final primaryButton = AppButton(
+                label: primaryLabel,
+                variant: primaryVariant,
+                isLoading: isPrimaryLoading,
+                isFullWidth: true,
+                onPressed: isPrimaryEnabled ? onPrimary : null,
+              );
+
+              if (stackVertically) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    primaryButton,
+                    const SizedBox(height: AppSpacing.s8),
+                    secondaryButton,
+                  ],
+                );
+              }
+
+              return Row(
+                children: <Widget>[
+                  Expanded(child: secondaryButton),
+                  const SizedBox(width: AppSpacing.s8),
+                  Expanded(child: primaryButton),
+                ],
+              );
+            },
+          )
+        : AppButton(
+            label: primaryLabel,
+            variant: primaryVariant,
+            isLoading: isPrimaryLoading,
+            isFullWidth: true,
+            onPressed: isPrimaryEnabled ? onPrimary : null,
+          );
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -75,58 +133,16 @@ class AppBottomActionBar extends StatelessWidget {
             AppSpacing.pageMargin,
             AppSpacing.s12 + viewInsetsBottom,
           ),
-          child: hasSecondary
-              ? LayoutBuilder(
-                  builder: (context, constraints) {
-                    final textScale = MediaQuery.textScalerOf(context).scale(1);
-                    final stackVertically =
-                        constraints.maxWidth < 290 ||
-                        (textScale > 1.2 &&
-                            (primaryLabel.length + secondaryLabel!.length) >
-                                24);
-
-                    final secondaryButton = AppButton(
-                      label: secondaryLabel!,
-                      variant: AppButtonVariant.secondary,
-                      isLoading: isSecondaryLoading,
-                      isFullWidth: true,
-                      onPressed: isSecondaryEnabled ? onSecondary : null,
-                    );
-                    final primaryButton = AppButton(
-                      label: primaryLabel,
-                      variant: primaryVariant,
-                      isLoading: isPrimaryLoading,
-                      isFullWidth: true,
-                      onPressed: isPrimaryEnabled ? onPrimary : null,
-                    );
-
-                    if (stackVertically) {
-                      return Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          primaryButton,
-                          const SizedBox(height: AppSpacing.s8),
-                          secondaryButton,
-                        ],
-                      );
-                    }
-
-                    return Row(
-                      children: <Widget>[
-                        Expanded(child: secondaryButton),
-                        const SizedBox(width: AppSpacing.s8),
-                        Expanded(child: primaryButton),
-                      ],
-                    );
-                  },
-                )
-              : AppButton(
-                  label: primaryLabel,
-                  variant: primaryVariant,
-                  isLoading: isPrimaryLoading,
-                  isFullWidth: true,
-                  onPressed: isPrimaryEnabled ? onPrimary : null,
+          child: header == null
+              ? buttons
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    header!,
+                    const SizedBox(height: AppSpacing.s8),
+                    buttons,
+                  ],
                 ),
         ),
       ),
