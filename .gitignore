@@ -45,4 +45,11 @@ app.*.map.json
 /android/app/release
 
 # Temporarily ignored until feature modules are ready
-/lib/features/
+# /lib/features/
+
+
+# Local task log
+/physioTask.md
+
+# Local design reference images
+/assets/images/
