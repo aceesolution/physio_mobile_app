@@ -19,6 +19,9 @@ enum AppButtonVariant {
 
   /// White surface with danger border and danger foreground.
   dangerOutline,
+
+  /// Soft clinical warning fill with warning border and foreground.
+  warningOutline,
 }
 
 /// Vertical size presets for [AppButton].
@@ -250,7 +253,8 @@ class _AppButtonState extends State<AppButton> {
           splashColor: colors.border,
         ),
         AppButtonVariant.secondary ||
-        AppButtonVariant.dangerOutline => _ButtonPalette(
+        AppButtonVariant.dangerOutline ||
+        AppButtonVariant.warningOutline => _ButtonPalette(
           background: colors.hoverSecondary,
           pressedBackground: colors.hoverSecondary,
           foreground: colors.textSubtle,
@@ -302,6 +306,17 @@ class _AppButtonState extends State<AppButton> {
         foreground: colors.danger.text,
         borderColor: colors.danger.border,
         splashColor: colors.danger.fill,
+      ),
+      AppButtonVariant.warningOutline => _ButtonPalette(
+        background: colors.warning.fill,
+        pressedBackground: Color.lerp(
+          colors.warning.fill,
+          colors.warning.border,
+          0.45,
+        )!,
+        foreground: colors.warning.text,
+        borderColor: colors.warning.border,
+        splashColor: colors.warning.border.withValues(alpha: 0.4),
       ),
     };
   }
