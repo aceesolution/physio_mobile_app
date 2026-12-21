@@ -14,6 +14,9 @@ enum MoneyEmphasis {
 
   /// Paid / credit balance rendered in clinical success (`#16A34A`).
   credit,
+
+  /// Pending / attention amount rendered in clinical warning (`#D97706`).
+  warning,
 }
 
 /// Formatted Nepali currency display using Indian/Nepali digit grouping
@@ -61,6 +64,7 @@ class MoneyText extends StatelessWidget {
       MoneyEmphasis.normal => colors.textPrimary,
       MoneyEmphasis.due => colors.danger.text,
       MoneyEmphasis.credit => colors.success.text,
+      MoneyEmphasis.warning => colors.warning.text,
     };
 
     final formatted = currencySymbol != null && currencySymbol!.isNotEmpty
