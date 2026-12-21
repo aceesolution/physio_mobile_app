@@ -30,6 +30,7 @@ class AppAvatar extends StatelessWidget {
     required this.name,
     this.imageUrl,
     this.size = AppAvatarSize.md,
+    this.tone,
     this.semanticLabel,
     super.key,
   });
@@ -43,6 +44,10 @@ class AppAvatar extends StatelessWidget {
   /// Diameter preset (defaults to [AppAvatarSize.md]).
   final AppAvatarSize size;
 
+  /// Optional clinical [StatusTone] for initials fill, border, and foreground.
+  /// When `null`, uses the subtle 10% brand tint.
+  final StatusTone? tone;
+
   /// Optional screen-reader label; defaults to [name].
   final String? semanticLabel;
 
@@ -52,6 +57,11 @@ class AppAvatar extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final initialsText = name.initials;
     final fontSize = (size.dimension * 0.36).clamp(11.0, 22.0);
+    final toneColors = tone != null ? colors.status(tone!) : null;
+    final fillColor = toneColors?.fill ?? colors.brandPrimarySoft;
+    final borderColor =
+        toneColors?.border ?? colors.brandPrimary.withValues(alpha: 0.20);
+    final foregroundColor = toneColors?.text ?? colors.brandPrimary;
 
     Widget buildFallback() {
       return Center(
@@ -61,13 +71,13 @@ class AppAvatar extends StatelessWidget {
                 style: (textTheme.labelLarge ?? const TextStyle()).copyWith(
                   fontSize: fontSize,
                   fontWeight: FontWeight.w600,
-                  color: colors.brandPrimary,
+                  color: foregroundColor,
                 ),
               )
             : Icon(
                 Icons.person_outline_rounded,
                 size: size.dimension * 0.52,
-                color: colors.brandPrimary,
+                color: foregroundColor,
               ),
       );
     }
@@ -82,10 +92,8 @@ class AppAvatar extends StatelessWidget {
         height: size.dimension,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: colors.brandPrimarySoft,
-          border: Border.all(
-            color: colors.brandPrimary.withValues(alpha: 0.20),
-          ),
+          color: fillColor,
+          border: Border.all(color: borderColor),
         ),
         clipBehavior: Clip.antiAlias,
         child: hasUrl
