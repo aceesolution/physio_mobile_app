@@ -62,6 +62,7 @@ export 'inputs/app_text_field.dart';
 
 // Layout
 export 'layout/app_app_bar.dart';
+export 'layout/app_clinic_header_bar.dart';
 export 'layout/app_bottom_action_bar.dart';
 export 'layout/app_bottom_nav_bar.dart';
 export 'layout/app_refresh_list.dart';
