@@ -4,7 +4,6 @@ import '../../core/widgets/widgets.dart';
 import '../../features/appointments/data/appointments_view_models.dart';
 import '../../features/more/data/more_view_models.dart';
 import '../../features/patients/data/patients_view_models.dart';
-import '../../features/today/data/today_view_models.dart';
 import '../theme/theme.dart';
 import 'quick_actions_sheet.dart';
 
@@ -31,81 +30,6 @@ abstract final class NavBarPreviewData {
       icon: Icons.more_horiz_rounded,
       selectedIcon: Icons.more_horiz_rounded,
       label: 'More',
-    ),
-  ];
-
-  static const todayStrings = TodayScreenStrings(
-    clinicTitle: 'CTC Physiotherapy',
-    queueSectionTitle: 'Queue & Appointments',
-    searchHint: 'Search patient, ID, or condition...',
-    kpiAppointmentsTitle: 'Appointments Today',
-    kpiNewPatientsTitle: 'New Patients',
-    kpiCollectedTitle: 'Collected Today',
-    kpiPendingDuesTitle: 'Pending Dues',
-    currencySymbol: 'Rs.',
-    primaryLanguageLabel: 'EN',
-    secondaryLanguageLabel: 'नेपाली',
-    emptyTitle: 'No matching appointments',
-    emptyMessage: 'Try clearing your search or switching filters.',
-    emptyActionLabel: 'Reset filters',
-    errorTitle: 'Could not load queue',
-    errorRetryLabel: 'Retry',
-    notificationsTooltip: 'Notifications',
-    clearSearchTooltip: 'Clear search',
-  );
-
-  static const todayKpi = TodayKpiSummary(
-    appointmentsCountText: '18',
-    appointmentsSubtext: '7/18 arrived',
-    newPatientsCountText: '3',
-    newPatientsSubtext: '+1 from yesterday',
-    collectedAmount: 42500,
-    collectedSubtext: '85% of target',
-    pendingDuesAmount: 18200,
-    pendingDuesSubtext: '4 patients',
-  );
-
-  static const todayFilters = <TodayFilterOption>[
-    TodayFilterOption(id: 'all', label: 'All 18'),
-    TodayFilterOption(id: 'checked_in', label: 'Checked In 5'),
-    TodayFilterOption(id: 'in_session', label: 'In Session 2'),
-    TodayFilterOption(id: 'upcoming', label: 'Upcoming 11'),
-  ];
-
-  static const todayGroups = <TodayDoctorQueueGroup>[
-    TodayDoctorQueueGroup(
-      id: 'dr_anish',
-      headerLabel: 'Dr. Anish Joshi, PT · Cabin 101',
-      items: <TodayQueueItem>[
-        TodayQueueItem(
-          id: 'apt_1',
-          timeLabel: '09:00 AM',
-          patientCode: '83G-014',
-          statusLabel: 'In Session',
-          statusTone: StatusTone.info,
-          statusIcon: Icons.person_outline_rounded,
-          patientName: 'Sita Sharma',
-          ageGenderLabel: '58 F',
-          conditionLabel: 'Frozen Shoulder (R)',
-          sessionProgressLabel: 'Session 6/12',
-          secondaryActionLabel: 'View Note',
-          primaryActionLabel: 'Bill Rs. 800',
-        ),
-        TodayQueueItem(
-          id: 'apt_2',
-          timeLabel: '09:30 AM',
-          patientCode: '83G-021',
-          statusLabel: 'Checked In',
-          statusTone: StatusTone.warning,
-          statusIcon: Icons.schedule_rounded,
-          patientName: 'Ramesh Adhikari',
-          ageGenderLabel: '44 M',
-          conditionLabel: 'Lumbar Disc Bulge (L4-L5)',
-          sessionProgressLabel: 'Session 2/10',
-          secondaryActionLabel: 'View Note',
-          primaryActionLabel: 'Start Session',
-        ),
-      ],
     ),
   ];
 
@@ -329,16 +253,6 @@ abstract final class NavBarPreviewData {
       id: 'clinical',
       title: 'Clinical',
       items: <MoreMenuItem>[
-        MoreMenuItem(
-          id: 'assessments',
-          label: 'Assessments',
-          icon: Icons.assignment_outlined,
-        ),
-        MoreMenuItem(
-          id: 'episodes',
-          label: 'Episodes',
-          icon: Icons.show_chart_rounded,
-        ),
         MoreMenuItem(
           id: 'conditions',
           label: 'Conditions',
