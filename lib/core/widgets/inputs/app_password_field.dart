@@ -24,6 +24,7 @@ class AppPasswordField extends StatefulWidget {
     this.onSubmitted,
     this.showPasswordTooltip,
     this.hidePasswordTooltip,
+    this.prefixIcon,
     this.autofillHints = const <String>[AutofillHints.password],
     super.key,
   });
@@ -79,6 +80,9 @@ class AppPasswordField extends StatefulWidget {
   /// Tooltip shown when password is visible.
   final String? hidePasswordTooltip;
 
+  /// Optional leading icon inside the password input (e.g. a lock icon).
+  final Widget? prefixIcon;
+
   /// Autofill hints (defaults to password).
   final Iterable<String>? autofillHints;
 
@@ -115,6 +119,7 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
       autofillHints: widget.autofillHints,
+      prefixIcon: widget.prefixIcon,
       suffixIcon: IconButton(
         onPressed: widget.enabled
             ? () => setState(() => _obscure = !_obscure)
