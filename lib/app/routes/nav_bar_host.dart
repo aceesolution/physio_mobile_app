@@ -4,13 +4,14 @@ import '../../core/widgets/widgets.dart';
 import '../../features/appointments/data/appointments_view_models.dart';
 import '../../features/appointments/data/book_slot_models.dart';
 import '../../features/appointments/pages/appointments_page.dart';
+import '../../features/dashboard/pages/dashboard_page.dart';
+import '../../features/dashboard/widgets/dashboard_summary_card.dart';
 import '../../features/more/pages/more_page.dart';
 import '../../features/patients/data/patient_details_models.dart';
 import '../../features/patients/data/patients_view_models.dart';
 import '../../features/patients/pages/patient_details_page.dart';
 import '../../features/patients/pages/patients_page.dart';
-import '../../features/today/data/today_view_models.dart';
-import '../../features/today/pages/today_page.dart';
+import '../../features/today/widgets/today_tab.dart';
 import '../theme/theme.dart';
 import 'nav_bar_preview_data.dart';
 import 'quick_action_preview_flows.dart';
@@ -28,41 +29,11 @@ class NavBarHost extends StatefulWidget {
 
 class _NavBarHostState extends State<NavBarHost> {
   int _currentIndex = 0;
-  bool _isEnglish = true;
-  String _selectedFilterId = 'all';
-  String _searchQuery = '';
   String _selectedPatientFilterId = 'all';
   String _patientSearchQuery = '';
   String _selectedDayId = '2026-11-06';
   String _selectedPhysioId = 'all';
   String _selectedAppointmentFilterId = 'all';
-
-  List<TodayDoctorQueueGroup> get _filteredGroups {
-    final query = _searchQuery.trim().toLowerCase();
-    return NavBarPreviewData.todayGroups
-        .map((group) {
-          final matchingItems = group.items.where((item) {
-            final matchesFilter = switch (_selectedFilterId) {
-              'in_session' => item.statusTone == StatusTone.info,
-              'checked_in' => item.statusTone == StatusTone.warning,
-              'upcoming' => item.statusTone == StatusTone.neutral,
-              _ => true,
-            };
-            if (!matchesFilter) return false;
-            if (query.isEmpty) return true;
-            return item.patientName.toLowerCase().contains(query) ||
-                item.patientCode.toLowerCase().contains(query) ||
-                item.conditionLabel.toLowerCase().contains(query);
-          }).toList();
-          return TodayDoctorQueueGroup(
-            id: group.id,
-            headerLabel: group.headerLabel,
-            items: matchingItems,
-          );
-        })
-        .where((g) => g.items.isNotEmpty)
-        .toList();
-  }
 
   List<PatientListItem> get _filteredPatients {
     final query = _patientSearchQuery.trim().toLowerCase();
@@ -96,30 +67,7 @@ class _NavBarHostState extends State<NavBarHost> {
   Widget build(BuildContext context) {
     final navItems = NavBarPreviewData.navItems;
     final tabPages = <Widget>[
-      TodayPage(
-        strings: NavBarPreviewData.todayStrings,
-        bsDate: '२० कार्तिक २०८३',
-        adDate: '6 Nov 2026',
-        branchName: 'Kathmandu Central',
-        userName: 'Sita Rai',
-        hasUnreadNotifications: true,
-        isPrimaryLanguageSelected: _isEnglish,
-        onLanguageChanged: (isPrimary) =>
-            setState(() => _isEnglish = isPrimary),
-        kpiSummary: NavBarPreviewData.todayKpi,
-        filterOptions: NavBarPreviewData.todayFilters,
-        selectedFilterId: _selectedFilterId,
-        onFilterChanged: (id) => setState(() => _selectedFilterId = id),
-        groups: _filteredGroups,
-        onSearchChanged: (q) => setState(() => _searchQuery = q),
-        onSearchSubmitted: (q) => setState(() => _searchQuery = q),
-        onClearSearch: () => setState(() => _searchQuery = ''),
-        onEmptyAction: () => setState(() {
-          _selectedFilterId = 'all';
-          _searchQuery = '';
-        }),
-        onRefresh: () async {},
-      ),
+      const TodayTab(),
       PatientsPage(
         strings: NavBarPreviewData.patientsStrings,
         branchName: 'Kathmandu Central',
@@ -171,6 +119,84 @@ class _NavBarHostState extends State<NavBarHost> {
         hasUnreadNotifications: true,
         groups: NavBarPreviewData.moreGroups,
         onItemTap: (item) {
+          if (item.id == 'dashboard') {
+            Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (routeContext) => DashboardPage(
+                  greetingText: 'Good morning',
+                  headlineText: 'Namaste, Nitu',
+                  bsDateText: '2083-09-08 BS',
+                  onViewWebsiteTap: () =>
+                      AppSnackbar.info(routeContext, message: 'View website'),
+                  alertText: '1 new website enquiry',
+                  alertTone: StatusTone.warning,
+                  onAlertTap: () => AppSnackbar.info(
+                    routeContext,
+                    message: 'Website enquiries',
+                  ),
+                  appointmentsValue: '1',
+                  appointmentsSubtext: '0 done · 0 here now',
+                  newPatientsValue: '0',
+                  collectedAmount: 0,
+                  collectedSubtext: 'Nothing yet',
+                  duesAmount: 450,
+                  duesSubtext: '1 bill',
+                  setupCompletedSteps: 1,
+                  setupTotalSteps: 8,
+                  setupNextStepLabel: 'Next: Clinic details',
+                  onContinueSetupTap: () =>
+                      AppSnackbar.info(routeContext, message: 'Continue setup'),
+                  monthTitle: 'Poush 2083 so far',
+                  monthSubtitle:
+                      'Compared with Mangsir 2083 up to the same day',
+                  monthCollectedAmount: 0,
+                  monthVisitsValue: '0',
+                  monthNewPatientsValue: '2',
+                  myWorkRows: <Widget>[
+                    DashboardSummaryRow.text(
+                      label: 'Visits today',
+                      value: '0 of 1 done',
+                    ),
+                    DashboardSummaryRow.text(
+                      label: 'Patients in treatment',
+                      value: '0',
+                    ),
+                    DashboardSummaryRow.text(
+                      label: 'Sessions this month',
+                      value: '0',
+                    ),
+                    DashboardSummaryRow.text(
+                      label: 'Assessments in draft',
+                      value: '0',
+                    ),
+                  ],
+                  billingRows: <Widget>[
+                    DashboardSummaryRow.money(
+                      label: 'Billed',
+                      amount: 0,
+                      currencySymbol: 'Rs.',
+                    ),
+                    DashboardSummaryRow.money(
+                      label: "Left unpaid on today's bills",
+                      amount: 0,
+                      currencySymbol: 'Rs.',
+                    ),
+                    DashboardSummaryRow.text(label: 'Draft bills', value: '0'),
+                  ],
+                  onRefresh: () async {},
+                  onOpenTodayTap: () {
+                    Navigator.of(routeContext).pop();
+                    setState(() => _currentIndex = 0);
+                  },
+                  onBookTap: () =>
+                      QuickActionPreviewFlows.openBookSlot(routeContext),
+                  onNewPatientTap: () =>
+                      QuickActionPreviewFlows.openNewPatient(routeContext),
+                ),
+              ),
+            );
+            return;
+          }
           AppSnackbar.info(context, message: item.label);
         },
         onRefresh: () async {},
