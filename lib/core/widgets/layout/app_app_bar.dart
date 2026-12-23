@@ -4,53 +4,35 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../config/app_system_ui.dart';
 
-/// Flat 56 dp clinical top app bar with a 1 px bottom hairline border and
-/// optional subtitle and bottom widget (e.g. [AppTabBar]).
 class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
-  /// Creates an [AppAppBar].
   const AppAppBar({
     required this.title,
     this.subtitle,
     this.subtitleWidget,
     this.onTitleTap,
     this.leading,
+    this.leadingWidth,
     this.actions,
     this.bottom,
     this.centerTitle = false,
     this.automaticallyImplyLeading = true,
     this.toolbarHeight = AppSpacing.appBarHeight,
+    this.titleSpacing,
     super.key,
   });
 
-  /// Primary localized screen title.
   final String title;
-
-  /// Optional secondary subtitle displayed directly beneath [title].
   final String? subtitle;
-
-  /// Optional custom subtitle widget (e.g. tappable branch selector).
   final Widget? subtitleWidget;
-
-  /// Optional tap callback applied across the title/subtitle block (48+ dp).
   final VoidCallback? onTitleTap;
-
-  /// Optional custom leading widget (e.g. back or menu button).
   final Widget? leading;
-
-  /// Optional trailing action widgets.
+  final double? leadingWidth;
   final List<Widget>? actions;
-
-  /// Optional bottom preferred-size widget such as [AppTabBar].
   final PreferredSizeWidget? bottom;
-
-  /// Centers the title block when true (defaults to false).
   final bool centerTitle;
-
-  /// Automatically shows a back/drawer button when appropriate.
   final bool automaticallyImplyLeading;
-
-  /// App bar toolbar height (defaults to [AppSpacing.appBarHeight]).
   final double toolbarHeight;
+  final double? titleSpacing;
 
   @override
   Size get preferredSize =>
@@ -60,6 +42,31 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
+    final canPop = ModalRoute.of(context)?.canPop ?? false;
+    final Widget? effectiveLeading =
+        leading ??
+        (automaticallyImplyLeading && canPop
+            ? Padding(
+                padding: const EdgeInsets.only(left: AppSpacing.s8),
+                child: IconButton(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  constraints: const BoxConstraints(
+                    minWidth: AppSpacing.minTouchTarget,
+                    minHeight: AppSpacing.minTouchTarget,
+                  ),
+                  icon: Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    size: 18,
+                    color: colors.textPrimary,
+                  ),
+                ),
+              )
+            : null);
+
+    final double effectiveTitleSpacing =
+        titleSpacing ??
+        (effectiveLeading != null ? AppSpacing.s4 : AppSpacing.pageMargin);
 
     final Widget? effectiveSubtitle =
         subtitleWidget ??
@@ -70,6 +77,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
                 overflow: TextOverflow.ellipsis,
                 style: (textTheme.bodySmall ?? const TextStyle()).copyWith(
                   color: colors.textSecondary,
+                  height: 1.2,
                 ),
               )
             : null);
@@ -86,10 +94,13 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: (textTheme.headlineSmall ?? const TextStyle()).copyWith(
+                  fontSize: 17,
                   color: colors.textPrimary,
+                  letterSpacing: -0.3,
+                  height: 1.15,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 3),
               effectiveSubtitle,
             ],
           )
@@ -98,7 +109,10 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: (textTheme.headlineSmall ?? const TextStyle()).copyWith(
+              fontSize: 17,
               color: colors.textPrimary,
+              letterSpacing: -0.3,
+              height: 1.15,
             ),
           );
 
@@ -126,13 +140,24 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       scrolledUnderElevation: 0,
       toolbarHeight: toolbarHeight,
+      titleSpacing: effectiveTitleSpacing,
       centerTitle: centerTitle,
-      automaticallyImplyLeading: automaticallyImplyLeading,
+      automaticallyImplyLeading: false,
       systemOverlayStyle: AppSystemUi.overlayStyle,
-      leading: leading,
+      leading: effectiveLeading,
+      leadingWidth:
+          leadingWidth ??
+          (effectiveLeading != null
+              ? AppSpacing.minTouchTarget + AppSpacing.s8
+              : null),
       actions: actions,
+      actionsPadding: actions != null && actions!.isNotEmpty
+          ? const EdgeInsets.only(right: AppSpacing.s8)
+          : null,
       bottom: bottom,
-      shape: Border(bottom: BorderSide(color: colors.border)),
+      shape: Border(
+        bottom: BorderSide(color: colors.border.withValues(alpha: 0.7)),
+      ),
       title: titleBlock,
     );
   }
