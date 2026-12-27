@@ -2,30 +2,33 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_spacing.dart';
 import '../../../core/widgets/widgets.dart';
-import '../data/patients_view_models.dart';
-import '../widgets/patient_list_card.dart';
 import '../widgets/patients_app_bar.dart';
 import '../widgets/patients_loading_skeleton.dart';
 
-/// Clinic staff Patients directory screen featuring the clinic branch app bar,
-/// debounced search, status filter chips, and paginated patient cards.
-///
-/// Designed to live inside the app's bottom-navigation shell (`NavBarHost`) as
-/// a pure presentation widget driven by constructor state and callbacks.
 class PatientsPage extends StatelessWidget {
-  /// Creates a [PatientsPage].
   const PatientsPage({
-    required this.strings,
-    required this.branchName,
-    required this.userName,
-    required this.filterOptions,
-    required this.selectedFilterId,
-    required this.onFilterChanged,
-    required this.patients,
     required this.onRefresh,
+    this.clinicTitle = 'CTC Physiotherapy',
+    this.pageTitle = 'Patients',
+    this.searchHint = 'Search name, ID, or phone...',
+    this.emptyTitle = 'No patients',
+    this.emptyMessage = 'Patients will appear here once loaded.',
+    this.emptyActionLabel,
+    this.errorTitle = 'Could not load patients',
+    this.errorRetryLabel = 'Retry',
+    this.branchSelectorSemanticLabel,
+    this.notificationsTooltip = 'Notifications',
+    this.profileSemanticLabel,
+    this.clearSearchTooltip = 'Clear search',
+    this.branchName,
+    this.userName,
     this.userImageUrl,
     this.hasUnreadNotifications = false,
     this.unreadNotificationCount,
+    this.filterOptions = const <AppChipOption<String>>[],
+    this.selectedFilterId,
+    this.onFilterChanged,
+    this.patientCards = const <Widget>[],
     this.searchController,
     this.searchQuery,
     this.isSearchLoading = false,
@@ -42,93 +45,47 @@ class PatientsPage extends StatelessWidget {
     this.onLoadMore,
     this.onRetry,
     this.onEmptyAction,
-    this.onPatientTap,
     super.key,
   });
 
-  /// Localized UI copy bundle.
-  final PatientsScreenStrings strings;
-
-  /// Active clinic branch display name.
-  final String branchName;
-
-  /// Logged-in staff member name used for the avatar initials.
-  final String userName;
-
-  /// Optional remote staff avatar URL.
+  final String clinicTitle;
+  final String pageTitle;
+  final String searchHint;
+  final String emptyTitle;
+  final String? emptyMessage;
+  final String? emptyActionLabel;
+  final String errorTitle;
+  final String? errorRetryLabel;
+  final String? branchSelectorSemanticLabel;
+  final String? notificationsTooltip;
+  final String? profileSemanticLabel;
+  final String? clearSearchTooltip;
+  final String? branchName;
+  final String? userName;
   final String? userImageUrl;
-
-  /// Displays an unread dot on the bell button when true and no count is set.
   final bool hasUnreadNotifications;
-
-  /// Optional numeric unread count displayed on the bell button.
   final int? unreadNotificationCount;
-
-  /// Horizontal status filter chip options.
-  final List<PatientFilterOption> filterOptions;
-
-  /// Currently selected filter chip [PatientFilterOption.id].
-  final String selectedFilterId;
-
-  /// Called when the user selects a filter chip.
-  final ValueChanged<String> onFilterChanged;
-
-  /// Patient records to display.
-  final List<PatientListItem> patients;
-
-  /// Pull-to-refresh async callback.
+  final List<AppChipOption<String>> filterOptions;
+  final String? selectedFilterId;
+  final ValueChanged<String>? onFilterChanged;
+  final List<Widget> patientCards;
   final RefreshCallback onRefresh;
-
-  /// Optional search input controller.
   final TextEditingController? searchController;
-
-  /// Initial/current search text when [searchController] is null.
   final String? searchQuery;
-
-  /// Shows a compact loading indicator inside the search field.
   final bool isSearchLoading;
-
-  /// Displays [PatientsLoadingSkeleton] when true and [patients] is empty.
   final bool isLoading;
-
-  /// Shows a loading footer spinner when paginating.
   final bool isLoadingMore;
-
-  /// Non-null error message triggers [ErrorView] when [patients] is empty.
   final String? errorMessage;
-
-  /// Optional inline status banner rendered directly below the app bar.
   final Widget? banner;
-
-  /// Called when the clinic/branch selector in the app bar is tapped.
   final VoidCallback? onBranchTap;
-
-  /// Called when the notification bell button is tapped.
   final VoidCallback? onNotificationsTap;
-
-  /// Called when the staff avatar button is tapped.
   final VoidCallback? onProfileTap;
-
-  /// Debounced search callback.
   final ValueChanged<String>? onSearchChanged;
-
-  /// Immediate search submit callback.
   final ValueChanged<String>? onSearchSubmitted;
-
-  /// Clear search callback.
   final VoidCallback? onClearSearch;
-
-  /// Called when scrolling near the end of the list to fetch the next page.
   final VoidCallback? onLoadMore;
-
-  /// Retry callback passed to [ErrorView].
   final VoidCallback? onRetry;
-
-  /// Optional CTA callback passed to [EmptyState].
   final VoidCallback? onEmptyAction;
-
-  /// Called when a patient card is tapped.
-  final ValueChanged<PatientListItem>? onPatientTap;
 
   @override
   Widget build(BuildContext context) {
@@ -136,10 +93,13 @@ class PatientsPage extends StatelessWidget {
       usePagePadding: false,
       banner: banner,
       appBar: PatientsAppBar(
-        strings: strings,
+        clinicTitle: clinicTitle,
         branchName: branchName,
+        branchSelectorSemanticLabel: branchSelectorSemanticLabel,
         userName: userName,
         userImageUrl: userImageUrl,
+        profileSemanticLabel: profileSemanticLabel,
+        notificationsTooltip: notificationsTooltip,
         hasUnreadNotifications: hasUnreadNotifications,
         unreadNotificationCount: unreadNotificationCount,
         onBranchTap: onBranchTap,
@@ -154,7 +114,7 @@ class PatientsPage extends StatelessWidget {
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.pageMargin,
             ),
-            child: SectionHeader(title: strings.pageTitle),
+            child: SectionHeader(title: pageTitle),
           ),
           const SizedBox(height: AppSpacing.s12),
           Padding(
@@ -164,35 +124,30 @@ class PatientsPage extends StatelessWidget {
             child: AppSearchField(
               controller: searchController,
               initialValue: searchQuery,
-              hintText: strings.searchHint,
-              clearTooltip: strings.clearSearchTooltip,
+              hintText: searchHint,
+              clearTooltip: clearSearchTooltip,
               isLoading: isSearchLoading,
               onChanged: onSearchChanged,
               onSubmitted: onSearchSubmitted,
               onClear: onClearSearch,
             ),
           ),
-          if (filterOptions.isNotEmpty) ...<Widget>[
+          if (filterOptions.isNotEmpty &&
+              selectedFilterId != null &&
+              onFilterChanged != null) ...<Widget>[
             const SizedBox(height: AppSpacing.s8),
             AppChipGroup<String>.single(
               layout: AppChipGroupLayout.horizontalScroll,
               horizontalPadding: AppSpacing.pageMargin,
-              selectedValue: selectedFilterId,
-              onChanged: onFilterChanged,
-              options: filterOptions
-                  .map(
-                    (option) => AppChipOption<String>(
-                      value: option.id,
-                      label: option.label,
-                    ),
-                  )
-                  .toList(),
+              selectedValue: selectedFilterId!,
+              onChanged: onFilterChanged!,
+              options: filterOptions,
             ),
           ],
           const SizedBox(height: AppSpacing.s8),
           Expanded(
             child: AppRefreshList(
-              itemCount: patients.length,
+              itemCount: patientCards.length,
               onRefresh: onRefresh,
               isLoading: isLoading,
               isLoadingMore: isLoadingMore,
@@ -206,28 +161,20 @@ class PatientsPage extends StatelessWidget {
               loadingWidget: const PatientsLoadingSkeleton(),
               errorWidget: errorMessage != null
                   ? ErrorView(
-                      title: strings.errorTitle,
+                      title: errorTitle,
                       message: errorMessage,
-                      retryLabel: strings.errorRetryLabel,
+                      retryLabel: errorRetryLabel,
                       onRetry: onRetry,
                     )
                   : null,
               emptyWidget: EmptyState(
                 icon: Icons.people_outline_rounded,
-                title: strings.emptyTitle,
-                message: strings.emptyMessage,
-                actionLabel: strings.emptyActionLabel,
+                title: emptyTitle,
+                message: emptyMessage,
+                actionLabel: emptyActionLabel,
                 onAction: onEmptyAction,
               ),
-              itemBuilder: (context, index) {
-                final patient = patients[index];
-                return PatientListCard(
-                  item: patient,
-                  onTap: onPatientTap != null
-                      ? () => onPatientTap!(patient)
-                      : null,
-                );
-              },
+              itemBuilder: (context, index) => patientCards[index],
             ),
           ),
         ],
