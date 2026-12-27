@@ -12,33 +12,113 @@ import '../theme/theme.dart';
 /// from `QuickActionsSheet` until BLoC routing is connected.
 abstract final class QuickActionPreviewFlows {
   static const _newPatientStrings = NewPatientScreenStrings(
-    pageTitle: 'New Patient',
-    pageSubtitle: 'Intake & Register',
-    basicDetailsTitle: 'Basic details',
-    fullNameLabel: 'Full name',
-    fullNameHint: 'e.g. Gita Gurung',
-    fullNameRequiredError: 'Please enter the patient name',
-    ageLabel: 'Age',
-    ageHint: 'Years',
-    ageRangeError: 'Enter an age between 0 and 120',
+    pageTitle: 'New patient',
+    requiredNote: 'Fields marked * are required.',
+    patientSectionTitle: 'Patient',
+    mobileLabel: 'Mobile',
+    mobilePrefix: '+977',
+    mobileHint: '98XXXXXXXX',
+    mobileRequiredError: 'Please enter mobile number',
+    mobileInvalidError: 'Enter a valid 10-digit mobile number starting with 9',
     genderLabel: 'Gender',
-    femaleLabel: 'Female',
     maleLabel: 'Male',
+    femaleLabel: 'Female',
     otherGenderLabel: 'Other',
-    phoneLabel: 'Phone',
-    phonePrefix: '+977',
-    phoneHint: '98XXXXXXXX',
-    phoneInvalidError: 'Enter a valid 10-digit mobile number starting with 9',
-    addressSectionTitle: 'Address',
-    municipalityLabel: 'Municipality / District',
-    municipalityHint: 'e.g. Kathmandu Metropolitan',
-    reasonSectionTitle: 'Reason for visit',
-    conditionLabel: 'Condition or chief complaint',
-    conditionHint: 'e.g. Cervical Spondylosis, neck pain',
-    cancelLabel: 'Cancel',
-    saveAndBookLabel: 'Save & Book Slot',
+    firstNameLabel: 'First name',
+    firstNameHint: 'First name',
+    firstNameRequiredError: 'Please enter first name',
+    lastNameLabel: 'Last name',
+    lastNameHint: 'Last name',
+    ageModeLabel: 'Age',
+    dobModeLabel: 'Date of birth',
+    ageLabel: 'Age in years',
+    ageHint: 'Years',
+    ageRequiredError: 'Please enter age',
+    ageRangeError: 'Enter an age between 0 and 120',
+    dobLabel: 'Date of birth',
+    dobHint: 'Select date of birth',
+    dobRequiredError: 'Please select date of birth',
+    contactSectionTitle: 'Contact & address',
+    alternatePhoneLabel: 'Alternate phone',
+    alternatePhoneHint: '98XXXXXXXX',
+    emailLabel: 'Email',
+    emailHint: 'name@email.com',
+    emailInvalidError: 'Please enter a valid email address',
+    provinceLabel: 'Province',
+    dropdownPlaceholder: '—',
+    districtLabel: 'District',
+    districtHint: 'District',
+    districtRequiredError: 'Please enter district',
+    municipalityLabel: 'Municipality',
+    municipalityHint: 'Municipality',
+    wardLabel: 'Ward',
+    wardHint: 'Ward',
+    toleLabel: 'Tole',
+    toleHint: 'Tole',
+    emergencySectionTitle: 'Emergency contact',
+    emergencyNameLabel: 'Name',
+    emergencyNameHint: 'Full name',
+    emergencyRelationLabel: 'Relation',
+    emergencyRelationHint: 'e.g. Spouse, Parent',
+    emergencyPhoneLabel: 'Phone',
+    emergencyPhoneHint: '98XXXXXXXX',
+    clinicSectionTitle: 'Clinic',
+    physiotherapistLabel: 'Physiotherapist',
+    referredFromLabel: 'Referred from',
+    tagsLabel: 'Tags',
+    tagsHint: 'post-op, sports',
+    tagsHelperText: 'Comma separated, e.g. post-op, sports',
+    otherDetailsTitle: 'Other details',
+    occupationLabel: 'Occupation',
+    occupationHint: 'Occupation',
+    citizenshipLabel: 'Citizenship / NID no.',
+    citizenshipHint: 'Citizenship / NID no.',
+    bloodGroupLabel: 'Blood group',
+    maritalStatusLabel: 'Marital status',
+    notesLabel: 'Notes',
+    notesHint: 'Notes',
+    consentSectionTitle: 'Consent',
+    consentTreatmentLabel: 'Agrees to assessment and treatment',
+    consentShareProgressLabel:
+        'Progress may be shared with the referring doctor',
+    consentMarketingLabel: 'May receive offers, greetings and news',
+    registerPatientLabel: 'Register patient',
     savingMessage: 'Saving patient...',
   );
+
+  static const _provinceOptions = <AppDropdownOption<String>>[
+    AppDropdownOption<String>(value: 'koshi', label: 'Koshi'),
+    AppDropdownOption<String>(value: 'madhesh', label: 'Madhesh'),
+    AppDropdownOption<String>(value: 'bagmati', label: 'Bagmati'),
+    AppDropdownOption<String>(value: 'gandaki', label: 'Gandaki'),
+    AppDropdownOption<String>(value: 'lumbini', label: 'Lumbini'),
+    AppDropdownOption<String>(value: 'karnali', label: 'Karnali'),
+    AppDropdownOption<String>(value: 'sudurpashchim', label: 'Sudurpashchim'),
+  ];
+
+  static const _referralSourceOptions = <AppDropdownOption<String>>[
+    AppDropdownOption<String>(value: 'self', label: 'Self / walk-in'),
+    AppDropdownOption<String>(value: 'doctor', label: 'Doctor referral'),
+    AppDropdownOption<String>(value: 'website', label: 'Website'),
+    AppDropdownOption<String>(value: 'social', label: 'Social media'),
+  ];
+
+  static const _bloodGroupOptions = <AppDropdownOption<String>>[
+    AppDropdownOption<String>(value: 'A+', label: 'A+'),
+    AppDropdownOption<String>(value: 'A-', label: 'A-'),
+    AppDropdownOption<String>(value: 'B+', label: 'B+'),
+    AppDropdownOption<String>(value: 'B-', label: 'B-'),
+    AppDropdownOption<String>(value: 'AB+', label: 'AB+'),
+    AppDropdownOption<String>(value: 'AB-', label: 'AB-'),
+    AppDropdownOption<String>(value: 'O+', label: 'O+'),
+    AppDropdownOption<String>(value: 'O-', label: 'O-'),
+  ];
+
+  static const _maritalStatusOptions = <AppDropdownOption<String>>[
+    AppDropdownOption<String>(value: 'single', label: 'Single'),
+    AppDropdownOption<String>(value: 'married', label: 'Married'),
+    AppDropdownOption<String>(value: 'other', label: 'Other'),
+  ];
 
   static const _bookSlotStrings = BookSlotScreenStrings(
     pageTitle: 'Book Slot',
@@ -147,6 +227,14 @@ abstract final class QuickActionPreviewFlows {
       MaterialPageRoute<NewPatientFormData>(
         builder: (routeContext) => NewPatientPage(
           strings: _newPatientStrings,
+          provinceOptions: _provinceOptions,
+          physiotherapistOptions: _physios
+              .map((p) => AppDropdownOption<String>(value: p.id, label: p.name))
+              .toList(),
+          referralSourceOptions: _referralSourceOptions,
+          initialReferredFrom: 'self',
+          bloodGroupOptions: _bloodGroupOptions,
+          maritalStatusOptions: _maritalStatusOptions,
           onSaveAndBook: (data) => Navigator.of(routeContext).pop(data),
         ),
       ),
@@ -192,7 +280,15 @@ class _BookSlotPreviewHostState extends State<_BookSlotPreviewHost> {
   String _selectedPhysioId = 'dr_anish';
   String _selectedDayId = '2026-11-06';
   String _selectedSlotId = '1400';
+  String _selectedVisitType = 'first_assessment';
+  final _noteController = TextEditingController();
   String _query = '';
+
+  @override
+  void dispose() {
+    _noteController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -229,7 +325,10 @@ class _BookSlotPreviewHostState extends State<_BookSlotPreviewHost> {
     final physio = QuickActionPreviewFlows._physios.firstWhere(
       (p) => p.id == _selectedPhysioId,
     );
-    return '${day.bsDayLabel} कार्तिक (${day.adDateLabel}) · ${slot.label} · ${physio.name}';
+    final visitLabel = _selectedVisitType == 'follow_up'
+        ? QuickActionPreviewFlows._bookSlotStrings.followUpSessionLabel
+        : QuickActionPreviewFlows._bookSlotStrings.firstAssessmentLabel;
+    return '${day.bsDayLabel} कार्तिक (${day.adDateLabel}) · ${slot.label} · ${physio.name} · $visitLabel';
   }
 
   @override
@@ -250,6 +349,9 @@ class _BookSlotPreviewHostState extends State<_BookSlotPreviewHost> {
       timeSlots: QuickActionPreviewFlows._slots,
       selectedSlotId: _selectedSlotId,
       onSlotSelected: (id) => setState(() => _selectedSlotId = id),
+      selectedVisitType: _selectedVisitType,
+      onVisitTypeSelected: (type) => setState(() => _selectedVisitType = type),
+      noteController: _noteController,
       summaryText: _summary,
       onPatientSearchChanged: (value) => setState(() => _query = value),
       onPatientSearchClear: () => setState(() => _query = ''),
