@@ -4,37 +4,64 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../core/widgets/widgets.dart';
-import '../data/patients_view_models.dart';
 
-/// Directory card displaying a patient's initials avatar, demographics, status
-/// badge, primary condition, session label, and treatment progress bar.
 class PatientListCard extends StatelessWidget {
-  /// Creates a [PatientListCard].
-  const PatientListCard({required this.item, this.onTap, super.key});
+  const PatientListCard({
+    required this.name,
+    required this.patientCode,
+    required this.ageGenderLabel,
+    required this.statusLabel,
+    required this.statusTone,
+    required this.conditionLabel,
+    required this.progressLabel,
+    this.progressValue,
+    this.isProgressHighlighted = false,
+    this.statusIcon,
+    this.avatarTone,
+    this.imageUrl,
+    this.onTap,
+    super.key,
+  });
 
-  /// Patient summary rendered in this card.
-  final PatientListItem item;
-
-  /// Called when the card is tapped.
+  final String name;
+  final String patientCode;
+  final String ageGenderLabel;
+  final String statusLabel;
+  final StatusTone statusTone;
+  final IconData? statusIcon;
+  final String conditionLabel;
+  final String progressLabel;
+  final double? progressValue;
+  final bool isProgressHighlighted;
+  final StatusTone? avatarTone;
+  final String? imageUrl;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
-    final clampedProgress = item.progressValue.clamp(0.0, 1.0);
-    final metaText = item.ageGenderLabel.isNotEmpty
-        ? '${item.patientCode} · ${item.ageGenderLabel}'
-        : item.patientCode;
+    final clampedProgress = progressValue?.clamp(0.0, 1.0);
+    final metaText = ageGenderLabel.isNotEmpty
+        ? '$patientCode · $ageGenderLabel'
+        : patientCode;
 
     return AppCard(
       onTap: onTap,
-      semanticLabel: item.name,
+      semanticLabel: name,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          _HeaderRow(item: item, metaText: metaText),
+          _HeaderRow(
+            name: name,
+            metaText: metaText,
+            statusLabel: statusLabel,
+            statusTone: statusTone,
+            statusIcon: statusIcon,
+            avatarTone: avatarTone,
+            imageUrl: imageUrl,
+          ),
           const SizedBox(height: AppSpacing.s12),
           LayoutBuilder(
             builder: (context, constraints) {
@@ -43,7 +70,7 @@ class PatientListCard extends StatelessWidget {
                   constraints.maxWidth < 250 || textScale > 1.25;
 
               final condition = Text(
-                item.conditionLabel,
+                conditionLabel,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: (textTheme.bodyMedium ?? const TextStyle()).copyWith(
@@ -52,15 +79,15 @@ class PatientListCard extends StatelessWidget {
               );
 
               final progressText = Text(
-                item.progressLabel,
+                progressLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.tabular(
                   (textTheme.bodySmall ?? const TextStyle()).copyWith(
-                    color: item.isProgressHighlighted
+                    color: isProgressHighlighted
                         ? colors.info.text
                         : colors.textSecondary,
-                    fontWeight: item.isProgressHighlighted
+                    fontWeight: isProgressHighlighted
                         ? FontWeight.w500
                         : FontWeight.w400,
                   ),
@@ -73,7 +100,7 @@ class PatientListCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     condition,
-                    if (item.progressLabel.isNotEmpty) ...<Widget>[
+                    if (progressLabel.isNotEmpty) ...<Widget>[
                       const SizedBox(height: 2),
                       progressText,
                     ],
@@ -84,7 +111,7 @@ class PatientListCard extends StatelessWidget {
               return Row(
                 children: <Widget>[
                   Expanded(child: condition),
-                  if (item.progressLabel.isNotEmpty) ...<Widget>[
+                  if (progressLabel.isNotEmpty) ...<Widget>[
                     const SizedBox(width: AppSpacing.s8),
                     Flexible(fit: FlexFit.loose, child: progressText),
                   ],
@@ -92,15 +119,17 @@ class PatientListCard extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: AppSpacing.s8),
-          AppLinearLoader(
-            value: clampedProgress,
-            minHeight: 6,
-            color: colors.brandPrimary,
-            backgroundColor: colors.border,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-            semanticLabel: item.progressLabel,
-          ),
+          if (clampedProgress != null) ...<Widget>[
+            const SizedBox(height: AppSpacing.s8),
+            AppLinearLoader(
+              value: clampedProgress,
+              minHeight: 6,
+              color: colors.brandPrimary,
+              backgroundColor: colors.border,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+              semanticLabel: progressLabel,
+            ),
+          ],
         ],
       ),
     );
@@ -108,10 +137,23 @@ class PatientListCard extends StatelessWidget {
 }
 
 class _HeaderRow extends StatelessWidget {
-  const _HeaderRow({required this.item, required this.metaText});
+  const _HeaderRow({
+    required this.name,
+    required this.metaText,
+    required this.statusLabel,
+    required this.statusTone,
+    this.statusIcon,
+    this.avatarTone,
+    this.imageUrl,
+  });
 
-  final PatientListItem item;
+  final String name;
   final String metaText;
+  final String statusLabel;
+  final StatusTone statusTone;
+  final IconData? statusIcon;
+  final StatusTone? avatarTone;
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -119,9 +161,9 @@ class _HeaderRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     final badge = StatusBadge(
-      label: item.statusLabel,
-      tone: item.statusTone,
-      icon: item.statusIcon,
+      label: statusLabel,
+      tone: statusTone,
+      icon: statusIcon,
     );
 
     final identity = Column(
@@ -129,7 +171,7 @@ class _HeaderRow extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Text(
-          item.name,
+          name,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: (textTheme.titleMedium ?? const TextStyle()).copyWith(
@@ -157,10 +199,10 @@ class _HeaderRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         AppAvatar(
-          name: item.name,
-          imageUrl: item.imageUrl,
+          name: name,
+          imageUrl: imageUrl,
           size: AppAvatarSize.md,
-          tone: item.avatarTone,
+          tone: avatarTone,
         ),
         const SizedBox(width: AppSpacing.s12),
         Expanded(
