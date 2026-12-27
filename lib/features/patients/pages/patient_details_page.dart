@@ -15,6 +15,7 @@ class PatientDetailsPage extends StatelessWidget {
   const PatientDetailsPage({
     required this.strings,
     this.profile,
+    this.overviewTab,
     this.rehabPlan,
     this.todayVisit,
     this.sessionsTab,
@@ -38,6 +39,9 @@ class PatientDetailsPage extends StatelessWidget {
 
   /// Core patient identity and status summary.
   final PatientDetailsProfile? profile;
+
+  /// Optional custom body replacing the default Overview tab content.
+  final Widget? overviewTab;
 
   /// Active rehabilitation plan displayed on the Overview tab.
   final PatientRehabPlan? rehabPlan;
@@ -127,14 +131,15 @@ class PatientDetailsPage extends StatelessWidget {
               Expanded(
                 child: TabBarView(
                   children: <Widget>[
-                    _OverviewTab(
-                      strings: strings,
-                      rehabPlan: rehabPlan,
-                      todayVisit: todayVisit,
-                      onRehabPlanTap: onRehabPlanTap,
-                      onVisitSecondaryAction: onVisitSecondaryAction,
-                      onVisitPrimaryAction: onVisitPrimaryAction,
-                    ),
+                    overviewTab ??
+                        _OverviewTab(
+                          strings: strings,
+                          rehabPlan: rehabPlan,
+                          todayVisit: todayVisit,
+                          onRehabPlanTap: onRehabPlanTap,
+                          onVisitSecondaryAction: onVisitSecondaryAction,
+                          onVisitPrimaryAction: onVisitPrimaryAction,
+                        ),
                     sessionsTab ??
                         _EmptyTabPlaceholder(
                           icon: Icons.history_rounded,
