@@ -4,14 +4,23 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../core/widgets/widgets.dart';
-import '../data/today_view_models.dart';
 
-/// 2x2 KPI summary grid displayed at the top of the Today screen.
 class TodayKpiGrid extends StatelessWidget {
-  /// Creates a [TodayKpiGrid].
   const TodayKpiGrid({
-    required this.summary,
-    required this.strings,
+    required this.appointmentsTitle,
+    required this.newPatientsTitle,
+    required this.collectedTitle,
+    required this.pendingDuesTitle,
+    required this.currencySymbol,
+    required this.appointmentsCountText,
+    required this.appointmentsSubtext,
+    required this.newPatientsCountText,
+    required this.newPatientsSubtext,
+    required this.collectedAmount,
+    required this.collectedSubtext,
+    required this.pendingDuesAmount,
+    required this.pendingDuesSubtext,
+    this.isNewPatientsPositive = true,
     this.onAppointmentsTap,
     this.onNewPatientsTap,
     this.onCollectedTap,
@@ -19,22 +28,23 @@ class TodayKpiGrid extends StatelessWidget {
     super.key,
   });
 
-  /// Metrics displayed across the four cards.
-  final TodayKpiSummary summary;
-
-  /// Localized card headings and currency symbol.
-  final TodayScreenStrings strings;
-
-  /// Optional tap callback for the Appointments Today card.
+  final String appointmentsTitle;
+  final String newPatientsTitle;
+  final String collectedTitle;
+  final String pendingDuesTitle;
+  final String currencySymbol;
+  final String appointmentsCountText;
+  final String appointmentsSubtext;
+  final String newPatientsCountText;
+  final String newPatientsSubtext;
+  final num collectedAmount;
+  final String collectedSubtext;
+  final num pendingDuesAmount;
+  final String pendingDuesSubtext;
+  final bool isNewPatientsPositive;
   final VoidCallback? onAppointmentsTap;
-
-  /// Optional tap callback for the New Patients card.
   final VoidCallback? onNewPatientsTap;
-
-  /// Optional tap callback for the Collected Today card.
   final VoidCallback? onCollectedTap;
-
-  /// Optional tap callback for the Pending Dues card.
   final VoidCallback? onPendingDuesTap;
 
   @override
@@ -51,9 +61,9 @@ class TodayKpiGrid extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: _KpiMetricCard(
-                  title: strings.kpiAppointmentsTitle,
+                  title: appointmentsTitle,
                   valueWidget: Text(
-                    summary.appointmentsCountText,
+                    appointmentsCountText,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.tabular(
@@ -62,7 +72,7 @@ class TodayKpiGrid extends StatelessWidget {
                       ),
                     ),
                   ),
-                  subtitle: summary.appointmentsSubtext,
+                  subtitle: appointmentsSubtext,
                   subtitleColor: colors.info.text,
                   onTap: onAppointmentsTap,
                 ),
@@ -70,9 +80,9 @@ class TodayKpiGrid extends StatelessWidget {
               const SizedBox(width: AppSpacing.s12),
               Expanded(
                 child: _KpiMetricCard(
-                  title: strings.kpiNewPatientsTitle,
+                  title: newPatientsTitle,
                   valueWidget: Text(
-                    summary.newPatientsCountText,
+                    newPatientsCountText,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.tabular(
@@ -81,8 +91,8 @@ class TodayKpiGrid extends StatelessWidget {
                       ),
                     ),
                   ),
-                  subtitle: summary.newPatientsSubtext,
-                  subtitleColor: summary.isNewPatientsPositive
+                  subtitle: newPatientsSubtext,
+                  subtitleColor: isNewPatientsPositive
                       ? colors.success.text
                       : colors.textSecondary,
                   onTap: onNewPatientsTap,
@@ -98,15 +108,15 @@ class TodayKpiGrid extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: _KpiMetricCard(
-                  title: strings.kpiCollectedTitle,
+                  title: collectedTitle,
                   valueWidget: MoneyText(
-                    amount: summary.collectedAmount,
-                    currencySymbol: strings.currencySymbol,
+                    amount: collectedAmount,
+                    currencySymbol: currencySymbol,
                     showDecimals: false,
                     emphasis: MoneyEmphasis.normal,
                     style: textTheme.headlineSmall ?? const TextStyle(),
                   ),
-                  subtitle: summary.collectedSubtext,
+                  subtitle: collectedSubtext,
                   subtitleColor: colors.textSecondary,
                   onTap: onCollectedTap,
                 ),
@@ -114,15 +124,15 @@ class TodayKpiGrid extends StatelessWidget {
               const SizedBox(width: AppSpacing.s12),
               Expanded(
                 child: _KpiMetricCard(
-                  title: strings.kpiPendingDuesTitle,
+                  title: pendingDuesTitle,
                   valueWidget: MoneyText(
-                    amount: summary.pendingDuesAmount,
-                    currencySymbol: strings.currencySymbol,
+                    amount: pendingDuesAmount,
+                    currencySymbol: currencySymbol,
                     showDecimals: false,
                     emphasis: MoneyEmphasis.warning,
                     style: textTheme.headlineSmall ?? const TextStyle(),
                   ),
-                  subtitle: summary.pendingDuesSubtext,
+                  subtitle: pendingDuesSubtext,
                   subtitleColor: colors.textSecondary,
                   onTap: onPendingDuesTap,
                 ),
