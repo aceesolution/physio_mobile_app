@@ -7,63 +7,71 @@ import '../../../app/theme/app_elevation.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../buttons/app_button.dart';
 
-/// Confirmation modal dialog with clinical styling, optional backdrop blur,
-/// and adaptive button stacking on narrow screens or long labels.
+/// Confirmation modal dialog with a centered icon badge, smooth fade/scale
+/// entrance, optional backdrop blur, and adaptive button stacking.
 class AppConfirmDialog extends StatelessWidget {
-  /// Creates an [AppConfirmDialog].
   const AppConfirmDialog({
     required this.title,
     required this.message,
     required this.confirmLabel,
     required this.cancelLabel,
+    this.icon,
     this.isDestructive = false,
     this.enableBlur = true,
     super.key,
   });
 
-  /// Primary dialog headline.
   final String title;
-
-  /// Supporting explanation text.
   final String message;
-
-  /// Positive / destructive action button label.
   final String confirmLabel;
-
-  /// Dismiss / cancel button label.
   final String cancelLabel;
-
-  /// Renders the confirm action using [AppButtonVariant.danger] when true.
+  final IconData? icon;
   final bool isDestructive;
-
-  /// Applies a subtle 4 px blur behind the modal barrier when true.
   final bool enableBlur;
 
-  /// Presents an [AppConfirmDialog] and returns `true` if confirmed or `false`
-  /// if cancelled/dismissed.
   static Future<bool> show(
     BuildContext context, {
     required String title,
     required String message,
     required String confirmLabel,
     required String cancelLabel,
+    IconData? icon,
     bool isDestructive = false,
     bool enableBlur = true,
     bool barrierDismissible = true,
   }) async {
     final colors = context.appColors;
-    final result = await showDialog<bool>(
+    final result = await showGeneralDialog<bool>(
       context: context,
       barrierDismissible: barrierDismissible,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       barrierColor: colors.scrim,
-      builder: (_) => AppConfirmDialog(
-        title: title,
-        message: message,
-        confirmLabel: confirmLabel,
-        cancelLabel: cancelLabel,
-        isDestructive: isDestructive,
-        enableBlur: enableBlur,
-      ),
+      transitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (dialogContext, animation, secondaryAnimation) {
+        return AppConfirmDialog(
+          title: title,
+          message: message,
+          confirmLabel: confirmLabel,
+          cancelLabel: cancelLabel,
+          icon: icon,
+          isDestructive: isDestructive,
+          enableBlur: enableBlur,
+        );
+      },
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
+            child: child,
+          ),
+        );
+      },
     );
     return result ?? false;
   }
@@ -72,19 +80,28 @@ class AppConfirmDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
+    final tone = isDestructive ? colors.danger : colors.info;
+    final resolvedIcon =
+        icon ??
+        (isDestructive ? Icons.logout_rounded : Icons.info_outline_rounded);
 
     final dialogCard = Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 380),
+        constraints: const BoxConstraints(maxWidth: 340),
         child: Material(
           color: colors.surface,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+          borderRadius: BorderRadius.circular(16),
           clipBehavior: Clip.antiAlias,
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.s20),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.s24,
+              AppSpacing.s24,
+              AppSpacing.s24,
+              AppSpacing.s20,
+            ),
             decoration: BoxDecoration(
               color: colors.surface,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(color: colors.border),
               boxShadow: AppElevation.level3,
             ),
@@ -93,26 +110,48 @@ class AppConfirmDialog extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
+                  Center(
+                    child: Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: tone.fill,
+                        border: Border.all(color: tone.border),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(resolvedIcon, size: 26, color: tone.text),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.s16),
                   Text(
                     title,
+                    textAlign: TextAlign.center,
                     style: (textTheme.headlineSmall ?? const TextStyle())
-                        .copyWith(color: colors.textPrimary),
+                        .copyWith(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.3,
+                          color: colors.textPrimary,
+                        ),
                   ),
                   const SizedBox(height: AppSpacing.s8),
                   Text(
                     message,
+                    textAlign: TextAlign.center,
                     style: (textTheme.bodyMedium ?? const TextStyle()).copyWith(
                       color: colors.textSecondary,
+                      height: 1.45,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.s20),
+                  const SizedBox(height: AppSpacing.s24),
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final textScale = MediaQuery.textScalerOf(
                         context,
                       ).scale(1);
                       final stackVertically =
-                          constraints.maxWidth < 260 ||
+                          constraints.maxWidth < 240 ||
                           confirmLabel.length > 14 ||
                           cancelLabel.length > 14 ||
                           textScale > 1.15;
@@ -120,7 +159,7 @@ class AppConfirmDialog extends StatelessWidget {
                       final cancelBtn = AppButton(
                         label: cancelLabel,
                         variant: AppButtonVariant.secondary,
-                        isFullWidth: stackVertically,
+                        isFullWidth: true,
                         onPressed: () => Navigator.of(context).pop(false),
                       );
                       final confirmBtn = AppButton(
@@ -128,7 +167,7 @@ class AppConfirmDialog extends StatelessWidget {
                         variant: isDestructive
                             ? AppButtonVariant.danger
                             : AppButtonVariant.primary,
-                        isFullWidth: stackVertically,
+                        isFullWidth: true,
                         onPressed: () => Navigator.of(context).pop(true),
                       );
 
@@ -147,7 +186,7 @@ class AppConfirmDialog extends StatelessWidget {
                       return Row(
                         children: <Widget>[
                           Expanded(child: cancelBtn),
-                          const SizedBox(width: AppSpacing.s8),
+                          const SizedBox(width: AppSpacing.s12),
                           Expanded(child: confirmBtn),
                         ],
                       );
@@ -170,7 +209,7 @@ class AppConfirmDialog extends StatelessWidget {
 
     if (!enableBlur) return insetDialog;
     return BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+      filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
       child: insetDialog,
     );
   }
