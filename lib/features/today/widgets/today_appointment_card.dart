@@ -4,30 +4,43 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../core/widgets/widgets.dart';
-import '../data/today_view_models.dart';
 
-/// Appointment card displaying visit time, patient code, clinical status badge,
-/// condition, session progress, and inline clinical/billing actions.
 class TodayAppointmentCard extends StatelessWidget {
-  /// Creates a [TodayAppointmentCard].
   const TodayAppointmentCard({
-    required this.item,
+    required this.timeLabel,
+    required this.patientCode,
+    required this.statusLabel,
+    required this.statusTone,
+    required this.patientName,
+    required this.ageGenderLabel,
+    required this.conditionLabel,
+    required this.sessionProgressLabel,
+    this.statusIcon,
+    this.secondaryActionLabel,
+    this.primaryActionLabel,
+    this.isSecondaryActionEnabled = true,
+    this.isPrimaryActionEnabled = true,
     this.onTap,
     this.onSecondaryAction,
     this.onPrimaryAction,
     super.key,
   });
 
-  /// Appointment data rendered inside the card.
-  final TodayQueueItem item;
-
-  /// Optional tap callback for opening the appointment or patient details.
+  final String timeLabel;
+  final String patientCode;
+  final String statusLabel;
+  final StatusTone statusTone;
+  final IconData? statusIcon;
+  final String patientName;
+  final String ageGenderLabel;
+  final String conditionLabel;
+  final String sessionProgressLabel;
+  final String? secondaryActionLabel;
+  final String? primaryActionLabel;
+  final bool isSecondaryActionEnabled;
+  final bool isPrimaryActionEnabled;
   final VoidCallback? onTap;
-
-  /// Callback for the secondary outlined action (e.g. `"View Note"`).
   final VoidCallback? onSecondaryAction;
-
-  /// Callback for the primary brand action (e.g. `"Bill Rs. 800"`).
   final VoidCallback? onPrimaryAction;
 
   @override
@@ -35,30 +48,35 @@ class TodayAppointmentCard extends StatelessWidget {
     final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
     final hasSecondary =
-        item.secondaryActionLabel != null &&
-        item.secondaryActionLabel!.isNotEmpty;
+        secondaryActionLabel != null && secondaryActionLabel!.isNotEmpty;
     final hasPrimary =
-        item.primaryActionLabel != null && item.primaryActionLabel!.isNotEmpty;
+        primaryActionLabel != null && primaryActionLabel!.isNotEmpty;
 
     return AppCard(
       onTap: onTap,
-      semanticLabel: item.patientName,
+      semanticLabel: patientName,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          _TopMetaRow(item: item),
+          _TopMetaRow(
+            timeLabel: timeLabel,
+            patientCode: patientCode,
+            statusLabel: statusLabel,
+            statusTone: statusTone,
+            statusIcon: statusIcon,
+          ),
           const SizedBox(height: AppSpacing.s8),
           Text.rich(
             TextSpan(
-              text: item.patientName,
+              text: patientName,
               style: (textTheme.headlineSmall ?? const TextStyle()).copyWith(
                 color: colors.textPrimary,
               ),
               children: <InlineSpan>[
-                if (item.ageGenderLabel.isNotEmpty)
+                if (ageGenderLabel.isNotEmpty)
                   TextSpan(
-                    text: '  ·  ${item.ageGenderLabel}',
+                    text: '  ·  $ageGenderLabel',
                     style: (textTheme.bodyMedium ?? const TextStyle()).copyWith(
                       color: colors.textSecondary,
                     ),
@@ -76,7 +94,7 @@ class TodayAppointmentCard extends StatelessWidget {
                   constraints.maxWidth < 250 || textScale > 1.25;
 
               final condition = Text(
-                item.conditionLabel,
+                conditionLabel,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: (textTheme.bodyMedium ?? const TextStyle()).copyWith(
@@ -85,7 +103,7 @@ class TodayAppointmentCard extends StatelessWidget {
               );
 
               final session = Text(
-                item.sessionProgressLabel,
+                sessionProgressLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.tabular(
@@ -101,7 +119,7 @@ class TodayAppointmentCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     condition,
-                    if (item.sessionProgressLabel.isNotEmpty) ...<Widget>[
+                    if (sessionProgressLabel.isNotEmpty) ...<Widget>[
                       const SizedBox(height: 2),
                       session,
                     ],
@@ -112,7 +130,7 @@ class TodayAppointmentCard extends StatelessWidget {
               return Row(
                 children: <Widget>[
                   Expanded(child: condition),
-                  if (item.sessionProgressLabel.isNotEmpty) ...<Widget>[
+                  if (sessionProgressLabel.isNotEmpty) ...<Widget>[
                     const SizedBox(width: AppSpacing.s8),
                     Flexible(fit: FlexFit.loose, child: session),
                   ],
@@ -123,7 +141,10 @@ class TodayAppointmentCard extends StatelessWidget {
           if (hasSecondary || hasPrimary) ...<Widget>[
             const SizedBox(height: AppSpacing.s16),
             _ActionRow(
-              item: item,
+              secondaryActionLabel: secondaryActionLabel,
+              primaryActionLabel: primaryActionLabel,
+              isSecondaryActionEnabled: isSecondaryActionEnabled,
+              isPrimaryActionEnabled: isPrimaryActionEnabled,
               hasSecondary: hasSecondary,
               hasPrimary: hasPrimary,
               onSecondaryAction: onSecondaryAction,
@@ -137,9 +158,19 @@ class TodayAppointmentCard extends StatelessWidget {
 }
 
 class _TopMetaRow extends StatelessWidget {
-  const _TopMetaRow({required this.item});
+  const _TopMetaRow({
+    required this.timeLabel,
+    required this.patientCode,
+    required this.statusLabel,
+    required this.statusTone,
+    this.statusIcon,
+  });
 
-  final TodayQueueItem item;
+  final String timeLabel;
+  final String patientCode;
+  final String statusLabel;
+  final StatusTone statusTone;
+  final IconData? statusIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -148,7 +179,7 @@ class _TopMetaRow extends StatelessWidget {
 
     final timeAndCode = Text.rich(
       TextSpan(
-        text: item.timeLabel,
+        text: timeLabel,
         style: AppTextStyles.tabular(
           (textTheme.labelMedium ?? const TextStyle()).copyWith(
             color: colors.info.text,
@@ -156,9 +187,9 @@ class _TopMetaRow extends StatelessWidget {
           ),
         ),
         children: <InlineSpan>[
-          if (item.patientCode.isNotEmpty)
+          if (patientCode.isNotEmpty)
             TextSpan(
-              text: '  •  ${item.patientCode}',
+              text: '  •  $patientCode',
               style: AppTextStyles.tabular(
                 (textTheme.labelMedium ?? const TextStyle()).copyWith(
                   color: colors.textSecondary,
@@ -172,9 +203,9 @@ class _TopMetaRow extends StatelessWidget {
     );
 
     final badge = StatusBadge(
-      label: item.statusLabel,
-      tone: item.statusTone,
-      icon: item.statusIcon,
+      label: statusLabel,
+      tone: statusTone,
+      icon: statusIcon,
     );
 
     return LayoutBuilder(
@@ -206,14 +237,20 @@ class _TopMetaRow extends StatelessWidget {
 
 class _ActionRow extends StatelessWidget {
   const _ActionRow({
-    required this.item,
     required this.hasSecondary,
     required this.hasPrimary,
+    required this.isSecondaryActionEnabled,
+    required this.isPrimaryActionEnabled,
+    this.secondaryActionLabel,
+    this.primaryActionLabel,
     this.onSecondaryAction,
     this.onPrimaryAction,
   });
 
-  final TodayQueueItem item;
+  final String? secondaryActionLabel;
+  final String? primaryActionLabel;
+  final bool isSecondaryActionEnabled;
+  final bool isPrimaryActionEnabled;
   final bool hasSecondary;
   final bool hasPrimary;
   final VoidCallback? onSecondaryAction;
@@ -230,21 +267,19 @@ class _ActionRow extends StatelessWidget {
 
         final secondaryBtn = hasSecondary
             ? AppButton(
-                label: item.secondaryActionLabel!,
+                label: secondaryActionLabel!,
                 variant: AppButtonVariant.secondary,
                 isFullWidth: true,
-                onPressed: item.isSecondaryActionEnabled
-                    ? onSecondaryAction
-                    : null,
+                onPressed: isSecondaryActionEnabled ? onSecondaryAction : null,
               )
             : null;
 
         final primaryBtn = hasPrimary
             ? AppButton(
-                label: item.primaryActionLabel!,
+                label: primaryActionLabel!,
                 variant: AppButtonVariant.primary,
                 isFullWidth: true,
-                onPressed: item.isPrimaryActionEnabled ? onPrimaryAction : null,
+                onPressed: isPrimaryActionEnabled ? onPrimaryAction : null,
               )
             : null;
 

@@ -3,9 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../core/widgets/widgets.dart';
 
-/// Shimmer loading skeleton matching the Today KPI grid and queue cards.
 class TodayLoadingSkeleton extends StatelessWidget {
-  /// Creates a [TodayLoadingSkeleton].
   const TodayLoadingSkeleton({super.key});
 
   @override
