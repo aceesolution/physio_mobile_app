@@ -2,20 +2,21 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_spacing.dart';
 import '../../../core/widgets/widgets.dart';
-import '../data/today_view_models.dart';
-import 'today_appointment_card.dart';
-import 'today_doctor_queue_header.dart';
 
-/// Queue & Appointments section combining heading, debounced search, status
-/// filter chips, and clinician-grouped appointment cards (plus empty/error).
 class TodayQueueSection extends StatelessWidget {
-  /// Creates a [TodayQueueSection].
   const TodayQueueSection({
-    required this.strings,
-    required this.filterOptions,
-    required this.selectedFilterId,
-    required this.onFilterChanged,
-    required this.groups,
+    required this.queueSectionTitle,
+    required this.searchHint,
+    required this.emptyTitle,
+    required this.errorTitle,
+    this.clearSearchTooltip,
+    this.emptyMessage,
+    this.emptyActionLabel,
+    this.errorRetryLabel,
+    this.filterOptions = const <AppChipOption<String>>[],
+    this.selectedFilterId,
+    this.onFilterChanged,
+    this.queueSections = const <Widget>[],
     this.searchController,
     this.searchQuery,
     this.isSearchLoading = false,
@@ -25,62 +26,30 @@ class TodayQueueSection extends StatelessWidget {
     this.onClearSearch,
     this.onRetry,
     this.onEmptyAction,
-    this.onAppointmentTap,
-    this.onSecondaryActionTap,
-    this.onPrimaryActionTap,
     super.key,
   });
 
-  /// Localized copy bundle.
-  final TodayScreenStrings strings;
-
-  /// Horizontal status filter chip options.
-  final List<TodayFilterOption> filterOptions;
-
-  /// Currently selected filter chip id.
-  final String selectedFilterId;
-
-  /// Called when a filter chip is tapped.
-  final ValueChanged<String> onFilterChanged;
-
-  /// Doctor-grouped appointments to render.
-  final List<TodayDoctorQueueGroup> groups;
-
-  /// Optional search controller.
+  final String queueSectionTitle;
+  final String searchHint;
+  final String emptyTitle;
+  final String errorTitle;
+  final String? clearSearchTooltip;
+  final String? emptyMessage;
+  final String? emptyActionLabel;
+  final String? errorRetryLabel;
+  final List<AppChipOption<String>> filterOptions;
+  final String? selectedFilterId;
+  final ValueChanged<String>? onFilterChanged;
+  final List<Widget> queueSections;
   final TextEditingController? searchController;
-
-  /// Initial/current search text when [searchController] is null.
   final String? searchQuery;
-
-  /// Displays a loading indicator inside the search bar when true.
   final bool isSearchLoading;
-
-  /// Non-null message switches the queue list area to [ErrorView].
   final String? errorMessage;
-
-  /// Debounced search query callback.
   final ValueChanged<String>? onSearchChanged;
-
-  /// Immediate search submit callback.
   final ValueChanged<String>? onSearchSubmitted;
-
-  /// Clear search callback.
   final VoidCallback? onClearSearch;
-
-  /// Retry callback passed to [ErrorView].
   final VoidCallback? onRetry;
-
-  /// Optional CTA callback passed to [EmptyState].
   final VoidCallback? onEmptyAction;
-
-  /// Called when an appointment card is tapped.
-  final ValueChanged<TodayQueueItem>? onAppointmentTap;
-
-  /// Called when a card's secondary button is tapped.
-  final ValueChanged<TodayQueueItem>? onSecondaryActionTap;
-
-  /// Called when a card's primary button is tapped.
-  final ValueChanged<TodayQueueItem>? onPrimaryActionTap;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +61,7 @@ class TodayQueueSection extends StatelessWidget {
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.pageMargin,
           ),
-          child: SectionHeader(title: strings.queueSectionTitle),
+          child: SectionHeader(title: queueSectionTitle),
         ),
         const SizedBox(height: AppSpacing.s12),
         Padding(
@@ -102,29 +71,24 @@ class TodayQueueSection extends StatelessWidget {
           child: AppSearchField(
             controller: searchController,
             initialValue: searchQuery,
-            hintText: strings.searchHint,
-            clearTooltip: strings.clearSearchTooltip,
+            hintText: searchHint,
+            clearTooltip: clearSearchTooltip,
             isLoading: isSearchLoading,
             onChanged: onSearchChanged,
             onSubmitted: onSearchSubmitted,
             onClear: onClearSearch,
           ),
         ),
-        if (filterOptions.isNotEmpty) ...<Widget>[
+        if (filterOptions.isNotEmpty &&
+            selectedFilterId != null &&
+            onFilterChanged != null) ...<Widget>[
           const SizedBox(height: AppSpacing.s12),
           AppChipGroup<String>.single(
             layout: AppChipGroupLayout.horizontalScroll,
             horizontalPadding: AppSpacing.pageMargin,
-            selectedValue: selectedFilterId,
-            onChanged: onFilterChanged,
-            options: filterOptions
-                .map(
-                  (option) => AppChipOption<String>(
-                    value: option.id,
-                    label: option.label,
-                  ),
-                )
-                .toList(),
+            selectedValue: selectedFilterId!,
+            onChanged: onFilterChanged!,
+            options: filterOptions,
           ),
         ],
         const SizedBox(height: AppSpacing.s16),
@@ -134,22 +98,22 @@ class TodayQueueSection extends StatelessWidget {
               horizontal: AppSpacing.pageMargin,
             ),
             child: ErrorView(
-              title: strings.errorTitle,
+              title: errorTitle,
               message: errorMessage,
-              retryLabel: strings.errorRetryLabel,
+              retryLabel: errorRetryLabel,
               onRetry: onRetry,
             ),
           )
-        else if (groups.isEmpty)
+        else if (queueSections.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.pageMargin,
             ),
             child: EmptyState(
               icon: Icons.event_available_outlined,
-              title: strings.emptyTitle,
-              message: strings.emptyMessage,
-              actionLabel: strings.emptyActionLabel,
+              title: emptyTitle,
+              message: emptyMessage,
+              actionLabel: emptyActionLabel,
               onAction: onEmptyAction,
             ),
           )
@@ -160,40 +124,14 @@ class TodayQueueSection extends StatelessWidget {
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: List<Widget>.generate(groups.length, (gIndex) {
-                final group = groups[gIndex];
+              children: List<Widget>.generate(queueSections.length, (index) {
                 return Padding(
                   padding: EdgeInsets.only(
-                    bottom: gIndex < groups.length - 1 ? AppSpacing.s20 : 0,
+                    bottom: index < queueSections.length - 1
+                        ? AppSpacing.s20
+                        : 0,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      TodayDoctorQueueHeader(label: group.headerLabel),
-                      ...List<Widget>.generate(group.items.length, (iIndex) {
-                        final item = group.items[iIndex];
-                        return Padding(
-                          padding: EdgeInsets.only(
-                            bottom: iIndex < group.items.length - 1
-                                ? AppSpacing.s12
-                                : 0,
-                          ),
-                          child: TodayAppointmentCard(
-                            item: item,
-                            onTap: onAppointmentTap != null
-                                ? () => onAppointmentTap!(item)
-                                : null,
-                            onSecondaryAction: onSecondaryActionTap != null
-                                ? () => onSecondaryActionTap!(item)
-                                : null,
-                            onPrimaryAction: onPrimaryActionTap != null
-                                ? () => onPrimaryActionTap!(item)
-                                : null,
-                          ),
-                        );
-                      }),
-                    ],
-                  ),
+                  child: queueSections[index],
                 );
               }),
             ),
