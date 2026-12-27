@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../../core/network/api_client.dart';
+import '../../core/services/token_storage.dart';
 import '../../core/widgets/widgets.dart';
 import '../../features/appointments/data/appointments_view_models.dart';
 import '../../features/appointments/data/book_slot_models.dart';
 import '../../features/appointments/pages/appointments_page.dart';
-import '../../features/dashboard/pages/dashboard_page.dart';
-import '../../features/dashboard/widgets/dashboard_summary_card.dart';
+import '../../features/conditions/pages/conditions_page.dart';
+import '../../features/dashboard/widgets/dashboard_host.dart';
 import '../../features/more/pages/more_page.dart';
-import '../../features/patients/data/patient_details_models.dart';
-import '../../features/patients/data/patients_view_models.dart';
-import '../../features/patients/pages/patient_details_page.dart';
-import '../../features/patients/pages/patients_page.dart';
+import '../../features/patients/widgets/patient_details_host.dart';
+import '../../features/patients/widgets/patients_tab.dart';
+import '../../features/settings/pages/profile_page.dart';
+import '../../features/settings/pages/settings_page.dart';
 import '../../features/today/widgets/today_tab.dart';
 import '../theme/theme.dart';
+import 'auth_gate.dart';
 import 'nav_bar_preview_data.dart';
 import 'quick_action_preview_flows.dart';
 import 'quick_actions_sheet.dart';
@@ -29,28 +32,9 @@ class NavBarHost extends StatefulWidget {
 
 class _NavBarHostState extends State<NavBarHost> {
   int _currentIndex = 0;
-  String _selectedPatientFilterId = 'all';
-  String _patientSearchQuery = '';
   String _selectedDayId = '2026-11-06';
   String _selectedPhysioId = 'all';
   String _selectedAppointmentFilterId = 'all';
-
-  List<PatientListItem> get _filteredPatients {
-    final query = _patientSearchQuery.trim().toLowerCase();
-    return NavBarPreviewData.patients.where((patient) {
-      final matchesFilter = switch (_selectedPatientFilterId) {
-        'active' => patient.statusTone == StatusTone.info,
-        'new' => patient.statusTone == StatusTone.success,
-        'discharged' => patient.statusTone == StatusTone.neutral,
-        _ => true,
-      };
-      if (!matchesFilter) return false;
-      if (query.isEmpty) return true;
-      return patient.name.toLowerCase().contains(query) ||
-          patient.patientCode.toLowerCase().contains(query) ||
-          patient.conditionLabel.toLowerCase().contains(query);
-    }).toList();
-  }
 
   List<AppointmentListItem> get _filteredAppointments {
     return NavBarPreviewData.appointments.where((item) {
@@ -67,31 +51,35 @@ class _NavBarHostState extends State<NavBarHost> {
   Widget build(BuildContext context) {
     final navItems = NavBarPreviewData.navItems;
     final tabPages = <Widget>[
-      const TodayTab(),
-      PatientsPage(
-        strings: NavBarPreviewData.patientsStrings,
-        branchName: 'Kathmandu Central',
-        userName: 'Sita Rai',
-        hasUnreadNotifications: true,
-        filterOptions: NavBarPreviewData.patientFilters,
-        selectedFilterId: _selectedPatientFilterId,
-        onFilterChanged: (id) => setState(() => _selectedPatientFilterId = id),
-        patients: _filteredPatients,
-        onPatientTap: (patient) => _openPatientDetails(context, patient),
-        onSearchChanged: (q) => setState(() => _patientSearchQuery = q),
-        onSearchSubmitted: (q) => setState(() => _patientSearchQuery = q),
-        onClearSearch: () => setState(() => _patientSearchQuery = ''),
-        onEmptyAction: () => setState(() {
-          _selectedPatientFilterId = 'all';
-          _patientSearchQuery = '';
-        }),
-        onRefresh: () async {},
+      TodayTab(onProfileTap: () => _openProfile(context)),
+      PatientsTab(
+        onProfileTap: () => _openProfile(context),
+        onPatientTap: (patient) {
+          Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              builder: (routeContext) => PatientDetailsHost(
+                patientId: patient.id,
+                onBookNextSession: (detail) =>
+                    QuickActionPreviewFlows.openBookSlot(
+                      routeContext,
+                      preselectedPatient: BookSlotPatientOption(
+                        id: detail.id,
+                        name: detail.fullName,
+                        subtitle:
+                            '${detail.patientCode} · ${detail.ageGenderLabel}',
+                      ),
+                    ),
+              ),
+            ),
+          );
+        },
       ),
       AppointmentsPage(
         strings: NavBarPreviewData.appointmentsStrings,
         branchName: 'Kathmandu Central',
         userName: 'Sita Rai',
         hasUnreadNotifications: true,
+        onProfileTap: () => _openProfile(context),
         bsMonthYear: 'कार्तिक २०८३',
         adMonthYear: 'Nov 2026',
         days: NavBarPreviewData.appointmentDays,
@@ -117,73 +105,13 @@ class _NavBarHostState extends State<NavBarHost> {
         branchName: 'Kathmandu Central',
         userName: 'Sita Rai',
         hasUnreadNotifications: true,
+        onProfileTap: () => _openProfile(context),
         groups: NavBarPreviewData.moreGroups,
         onItemTap: (item) {
           if (item.id == 'dashboard') {
             Navigator.of(context).push<void>(
               MaterialPageRoute<void>(
-                builder: (routeContext) => DashboardPage(
-                  greetingText: 'Good morning',
-                  headlineText: 'Namaste, Nitu',
-                  bsDateText: '2083-09-08 BS',
-                  onViewWebsiteTap: () =>
-                      AppSnackbar.info(routeContext, message: 'View website'),
-                  alertText: '1 new website enquiry',
-                  alertTone: StatusTone.warning,
-                  onAlertTap: () => AppSnackbar.info(
-                    routeContext,
-                    message: 'Website enquiries',
-                  ),
-                  appointmentsValue: '1',
-                  appointmentsSubtext: '0 done · 0 here now',
-                  newPatientsValue: '0',
-                  collectedAmount: 0,
-                  collectedSubtext: 'Nothing yet',
-                  duesAmount: 450,
-                  duesSubtext: '1 bill',
-                  setupCompletedSteps: 1,
-                  setupTotalSteps: 8,
-                  setupNextStepLabel: 'Next: Clinic details',
-                  onContinueSetupTap: () =>
-                      AppSnackbar.info(routeContext, message: 'Continue setup'),
-                  monthTitle: 'Poush 2083 so far',
-                  monthSubtitle:
-                      'Compared with Mangsir 2083 up to the same day',
-                  monthCollectedAmount: 0,
-                  monthVisitsValue: '0',
-                  monthNewPatientsValue: '2',
-                  myWorkRows: <Widget>[
-                    DashboardSummaryRow.text(
-                      label: 'Visits today',
-                      value: '0 of 1 done',
-                    ),
-                    DashboardSummaryRow.text(
-                      label: 'Patients in treatment',
-                      value: '0',
-                    ),
-                    DashboardSummaryRow.text(
-                      label: 'Sessions this month',
-                      value: '0',
-                    ),
-                    DashboardSummaryRow.text(
-                      label: 'Assessments in draft',
-                      value: '0',
-                    ),
-                  ],
-                  billingRows: <Widget>[
-                    DashboardSummaryRow.money(
-                      label: 'Billed',
-                      amount: 0,
-                      currencySymbol: 'Rs.',
-                    ),
-                    DashboardSummaryRow.money(
-                      label: "Left unpaid on today's bills",
-                      amount: 0,
-                      currencySymbol: 'Rs.',
-                    ),
-                    DashboardSummaryRow.text(label: 'Draft bills', value: '0'),
-                  ],
-                  onRefresh: () async {},
+                builder: (routeContext) => DashboardHost(
                   onOpenTodayTap: () {
                     Navigator.of(routeContext).pop();
                     setState(() => _currentIndex = 0);
@@ -197,8 +125,21 @@ class _NavBarHostState extends State<NavBarHost> {
             );
             return;
           }
+          if (item.id == 'conditions') {
+            Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(builder: (_) => const ConditionsPage()),
+            );
+            return;
+          }
+          if (item.id == 'settings') {
+            Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
+            );
+            return;
+          }
           AppSnackbar.info(context, message: item.label);
         },
+        onLogout: () => _handleLogout(context),
         onRefresh: () async {},
       ),
     ];
@@ -216,6 +157,41 @@ class _NavBarHostState extends State<NavBarHost> {
           onTap: () => _openQuickActions(context),
         ),
       ),
+    );
+  }
+
+  void _openProfile(BuildContext context) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => const ProfilePage(
+          email: 'it3.navacee@gmail.com',
+          phone: '',
+          fullName: '',
+          role: '',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleLogout(BuildContext context) async {
+    final confirmed = await AppConfirmDialog.show(
+      context,
+      title: 'Log out',
+      message: 'Are you sure you want to log out of your account?',
+      confirmLabel: 'Log out',
+      cancelLabel: 'Cancel',
+      isDestructive: true,
+    );
+    if (!confirmed || !context.mounted) return;
+    ApiClient.sessionToken = null;
+    ApiClient.refreshToken = null;
+    await TokenStorage.instance.clearTokens();
+    if (!context.mounted) return;
+    await Navigator.of(context).pushAndRemoveUntil<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => const AuthGate(authenticatedChild: NavBarHost()),
+      ),
+      (_) => false,
     );
   }
 
@@ -239,73 +215,5 @@ class _NavBarHostState extends State<NavBarHost> {
         );
         AppSnackbar.info(context, message: selected.title);
     }
-  }
-
-  void _openPatientDetails(BuildContext context, PatientListItem patient) {
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (routeContext) => PatientDetailsPage(
-          strings: const PatientDetailsScreenStrings(
-            pageTitle: 'Patient',
-            callLabel: 'Call',
-            tabOverview: 'Overview',
-            tabSessions: 'Sessions',
-            tabAssessments: 'Assessments',
-            tabBilling: 'Billing',
-            todayVisitTitle: "Today's visit",
-            bookNextSessionLabel: 'Book Next Session',
-            emptyTabTitle: 'No records yet',
-            emptyTabMessage: 'Entries for this tab will appear here.',
-            errorTitle: 'Could not load patient',
-            errorRetryLabel: 'Retry',
-            moreTooltip: 'More options',
-          ),
-          profile: PatientDetailsProfile(
-            id: patient.id,
-            name: patient.name,
-            patientCode: patient.patientCode,
-            ageGenderLabel: patient.ageGenderLabel,
-            statusLabel: patient.statusLabel,
-            statusTone: patient.statusTone,
-            statusIcon: patient.statusIcon,
-            avatarTone: patient.avatarTone,
-            imageUrl: patient.imageUrl,
-          ),
-          rehabPlan: PatientRehabPlan(
-            statusLabel: 'Rehab Plan Active',
-            conditionLabel: patient.conditionLabel,
-            sessionProgressLabel: patient.progressLabel,
-            progressValue: patient.progressValue,
-            clinicianLabel: 'Dr. Anish Joshi, PT',
-          ),
-          todayVisit: const PatientTodayVisit(
-            timeLabel: '09:00 AM',
-            statusLabel: 'In Session',
-            statusTone: StatusTone.info,
-            statusIcon: Icons.person_outline_rounded,
-            secondaryActionLabel: 'View Note',
-            primaryActionLabel: 'Bill Rs. 800',
-          ),
-          onMoreTap: () {},
-          onCall: () => AppSnackbar.info(
-            routeContext,
-            message: 'Calling ${patient.name}',
-          ),
-          onVisitSecondaryAction: () =>
-              AppSnackbar.info(routeContext, message: 'View Note'),
-          onVisitPrimaryAction: () =>
-              AppSnackbar.info(routeContext, message: 'Bill Rs. 800'),
-          onBookNextSession: () => QuickActionPreviewFlows.openBookSlot(
-            routeContext,
-            preselectedPatient: BookSlotPatientOption(
-              id: patient.id,
-              name: patient.name,
-              subtitle: '${patient.patientCode} · ${patient.ageGenderLabel}',
-              avatarTone: patient.avatarTone,
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
