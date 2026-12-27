@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/widgets/widgets.dart';
 import '../../features/appointments/data/appointments_view_models.dart';
 import '../../features/more/data/more_view_models.dart';
-import '../../features/patients/data/patients_view_models.dart';
 import '../theme/theme.dart';
 import 'quick_actions_sheet.dart';
 
@@ -30,79 +29,6 @@ abstract final class NavBarPreviewData {
       icon: Icons.more_horiz_rounded,
       selectedIcon: Icons.more_horiz_rounded,
       label: 'More',
-    ),
-  ];
-
-  static const patientsStrings = PatientsScreenStrings(
-    clinicTitle: 'CTC Physiotherapy',
-    pageTitle: 'Patients',
-    searchHint: 'Search name, ID, or phone...',
-    emptyTitle: 'No matching patients',
-    emptyMessage: 'Try clearing your search or switching filters.',
-    emptyActionLabel: 'Reset filters',
-    errorTitle: 'Could not load patients',
-    errorRetryLabel: 'Retry',
-    notificationsTooltip: 'Notifications',
-    clearSearchTooltip: 'Clear search',
-  );
-
-  static const patientFilters = <PatientFilterOption>[
-    PatientFilterOption(id: 'all', label: 'All'),
-    PatientFilterOption(id: 'active', label: 'Active'),
-    PatientFilterOption(id: 'new', label: 'New'),
-    PatientFilterOption(id: 'discharged', label: 'Discharged'),
-  ];
-
-  static const patients = <PatientListItem>[
-    PatientListItem(
-      id: 'pat_1',
-      name: 'Sita Sharma',
-      patientCode: '83G-014',
-      ageGenderLabel: '58 F',
-      statusLabel: 'Active',
-      statusTone: StatusTone.info,
-      statusIcon: Icons.person_outline_rounded,
-      conditionLabel: 'Frozen Shoulder (R)',
-      progressLabel: 'Session 6/12',
-      progressValue: 6 / 12,
-    ),
-    PatientListItem(
-      id: 'pat_2',
-      name: 'Ram Bahadur Thapa',
-      patientCode: '83G-009',
-      ageGenderLabel: '44 M',
-      statusLabel: 'Active',
-      statusTone: StatusTone.info,
-      statusIcon: Icons.person_outline_rounded,
-      conditionLabel: 'Lumbar Disc Prolapse (L4-L5)',
-      progressLabel: 'Session 4/10',
-      progressValue: 4 / 10,
-    ),
-    PatientListItem(
-      id: 'pat_3',
-      name: 'Gita Gurung',
-      patientCode: '83G-015',
-      ageGenderLabel: '32 F',
-      statusLabel: 'New',
-      statusTone: StatusTone.success,
-      statusIcon: Icons.person_add_alt_1_outlined,
-      avatarTone: StatusTone.success,
-      conditionLabel: 'Cervical Spondylosis',
-      progressLabel: 'First Assessment',
-      progressValue: 0,
-      isProgressHighlighted: true,
-    ),
-    PatientListItem(
-      id: 'pat_4',
-      name: 'Kamala Adhikari',
-      patientCode: '83G-006',
-      ageGenderLabel: '49 F',
-      statusLabel: 'Active',
-      statusTone: StatusTone.info,
-      statusIcon: Icons.person_outline_rounded,
-      conditionLabel: 'Osteoarthritis Knee (L)',
-      progressLabel: 'Session 5/8',
-      progressValue: 5 / 8,
     ),
   ];
 
