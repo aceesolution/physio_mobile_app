@@ -221,10 +221,11 @@ abstract final class QuickActionPreviewFlows {
     BookSlotTimeOption(id: '1700', label: '05:00 PM', isAvailable: true),
   ];
 
-  /// Opens [NewPatientPage], then forwards the saved patient to [BookSlotPage].
+  /// Opens [NewPatientPage], then smoothly replaces it with [BookSlotPage]
+  /// when saved so there is no flash of the previous tab.
   static Future<void> openNewPatient(BuildContext context) async {
-    final formData = await Navigator.of(context).push<NewPatientFormData>(
-      MaterialPageRoute<NewPatientFormData>(
+    final summary = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
         builder: (routeContext) => NewPatientPage(
           strings: _newPatientStrings,
           provinceOptions: _provinceOptions,
@@ -235,18 +236,24 @@ abstract final class QuickActionPreviewFlows {
           initialReferredFrom: 'self',
           bloodGroupOptions: _bloodGroupOptions,
           maritalStatusOptions: _maritalStatusOptions,
-          onSaveAndBook: (data) => Navigator.of(routeContext).pop(data),
+          onSaveAndBook: (data) {
+            final newPatient = BookSlotPatientOption(
+              id: 'pat_new',
+              name: data.fullName,
+              subtitle: 'New patient · ID assigned on save',
+            );
+            Navigator.of(routeContext).pushReplacement<String, String>(
+              MaterialPageRoute<String>(
+                builder: (_) =>
+                    _BookSlotPreviewHost(preselectedPatient: newPatient),
+              ),
+            );
+          },
         ),
       ),
     );
-    if (!context.mounted || formData == null) return;
-
-    final newPatient = BookSlotPatientOption(
-      id: 'pat_new',
-      name: formData.fullName,
-      subtitle: 'New patient · ID assigned on save',
-    );
-    await openBookSlot(context, preselectedPatient: newPatient);
+    if (!context.mounted || summary == null) return;
+    AppSnackbar.success(context, message: 'Booked: $summary');
   }
 
   /// Opens [BookSlotPage] with optional [preselectedPatient].
