@@ -103,6 +103,40 @@ class ApiClient {
     );
   }
 
+  Future<Response<dynamic>> delete(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+  }) {
+    return _sendWithRetry(
+      path: path,
+      send: () => _dio.delete<dynamic>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+        options: _prepareRequest(options),
+      ),
+    );
+  }
+
+  Future<Response<dynamic>> patch(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+  }) {
+    return _sendWithRetry(
+      path: path,
+      send: () => _dio.patch<dynamic>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+        options: _prepareRequest(options),
+      ),
+    );
+  }
+
   Future<Response<dynamic>> _sendWithRetry({
     required String path,
     required Future<Response<dynamic>> Function() send,
