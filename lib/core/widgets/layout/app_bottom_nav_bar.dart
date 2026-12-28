@@ -124,42 +124,7 @@ class AppBottomNavBar extends StatelessWidget {
     AppColorsExtension colors,
     AppBottomNavCenterAction action,
   ) {
-    final isEnabled = action.onTap != null;
-    final button = Semantics(
-      button: true,
-      enabled: isEnabled,
-      label: action.semanticLabel,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: isEnabled ? AppElevation.level2 : AppElevation.level0,
-          ),
-          child: Material(
-            color: isEnabled ? colors.brandPrimary : colors.border,
-            shape: const CircleBorder(),
-            child: InkWell(
-              onTap: action.onTap,
-              customBorder: const CircleBorder(),
-              splashColor: colors.onBrand.withValues(alpha: 0.16),
-              child: SizedBox(
-                width: AppSpacing.minTouchTarget,
-                height: AppSpacing.minTouchTarget,
-                child: Icon(
-                  action.icon,
-                  size: AppSpacing.iconLg,
-                  color: isEnabled ? colors.onBrand : colors.textSubtle,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    if (action.tooltip == null) return button;
-    return Tooltip(message: action.tooltip, child: button);
+    return _CenterActionButton(colors: colors, action: action);
   }
 
   Widget _buildNavItem(
@@ -196,6 +161,7 @@ class AppBottomNavBar extends StatelessWidget {
                     children: <Widget>[
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 160),
+                        curve: Curves.easeOutCubic,
                         padding: showActiveIndicator
                             ? const EdgeInsets.symmetric(
                                 horizontal: AppSpacing.s12,
@@ -210,10 +176,15 @@ class AppBottomNavBar extends StatelessWidget {
                             AppSpacing.radiusPill,
                           ),
                         ),
-                        child: Icon(
-                          isSelected ? item.selectedIcon : item.icon,
-                          size: AppSpacing.iconLg,
-                          color: fgColor,
+                        child: AnimatedScale(
+                          scale: isSelected ? 1.06 : 1.0,
+                          duration: const Duration(milliseconds: 160),
+                          curve: Curves.easeOutCubic,
+                          child: Icon(
+                            isSelected ? item.selectedIcon : item.icon,
+                            size: AppSpacing.iconLg,
+                            color: fgColor,
+                          ),
                         ),
                       ),
                       if (item.badgeCount > 0)
@@ -244,5 +215,72 @@ class AppBottomNavBar extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _CenterActionButton extends StatefulWidget {
+  const _CenterActionButton({required this.colors, required this.action});
+
+  final AppColorsExtension colors;
+  final AppBottomNavCenterAction action;
+
+  @override
+  State<_CenterActionButton> createState() => _CenterActionButtonState();
+}
+
+class _CenterActionButtonState extends State<_CenterActionButton> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = widget.colors;
+    final action = widget.action;
+    final isEnabled = action.onTap != null;
+
+    final button = Semantics(
+      button: true,
+      enabled: isEnabled,
+      label: action.semanticLabel,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
+        child: AnimatedScale(
+          scale: _isPressed && isEnabled ? 0.92 : 1.0,
+          duration: const Duration(milliseconds: 90),
+          curve: Curves.easeOutCubic,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: isEnabled ? AppElevation.level2 : AppElevation.level0,
+            ),
+            child: Material(
+              color: isEnabled ? colors.brandPrimary : colors.border,
+              shape: const CircleBorder(),
+              child: InkWell(
+                onTap: action.onTap,
+                onHighlightChanged: (value) {
+                  if (_isPressed != value) {
+                    setState(() => _isPressed = value);
+                  }
+                },
+                customBorder: const CircleBorder(),
+                splashColor: colors.onBrand.withValues(alpha: 0.16),
+                child: SizedBox(
+                  width: AppSpacing.minTouchTarget,
+                  height: AppSpacing.minTouchTarget,
+                  child: Icon(
+                    action.icon,
+                    size: AppSpacing.iconLg,
+                    color: isEnabled ? colors.onBrand : colors.textSubtle,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (action.tooltip == null) return button;
+    return Tooltip(message: action.tooltip, child: button);
   }
 }
