@@ -46,7 +46,7 @@ class AppConfirmDialog extends StatelessWidget {
       barrierDismissible: barrierDismissible,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       barrierColor: colors.scrim,
-      transitionDuration: const Duration(milliseconds: 220),
+      transitionDuration: const Duration(milliseconds: 240),
       pageBuilder: (dialogContext, animation, secondaryAnimation) {
         return AppConfirmDialog(
           title: title,
@@ -67,7 +67,7 @@ class AppConfirmDialog extends StatelessWidget {
         return FadeTransition(
           opacity: curved,
           child: ScaleTransition(
-            scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
+            scale: Tween<double>(begin: 0.95, end: 1.0).animate(curved),
             child: child,
           ),
         );
@@ -83,14 +83,16 @@ class AppConfirmDialog extends StatelessWidget {
     final tone = isDestructive ? colors.danger : colors.info;
     final resolvedIcon =
         icon ??
-        (isDestructive ? Icons.logout_rounded : Icons.info_outline_rounded);
+        (isDestructive
+            ? Icons.warning_amber_rounded
+            : Icons.info_outline_rounded);
 
     final dialogCard = Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 340),
         child: Material(
           color: colors.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           clipBehavior: Clip.antiAlias,
           child: Container(
             padding: const EdgeInsets.fromLTRB(
@@ -101,7 +103,7 @@ class AppConfirmDialog extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               color: colors.surface,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(color: colors.border),
               boxShadow: AppElevation.level3,
             ),
@@ -112,15 +114,15 @@ class AppConfirmDialog extends StatelessWidget {
                 children: <Widget>[
                   Center(
                     child: Container(
-                      width: 56,
-                      height: 56,
+                      width: 52,
+                      height: 52,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: tone.fill,
                         border: Border.all(color: tone.border),
                       ),
                       alignment: Alignment.center,
-                      child: Icon(resolvedIcon, size: 26, color: tone.text),
+                      child: Icon(resolvedIcon, size: 24, color: tone.text),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.s16),
@@ -186,7 +188,7 @@ class AppConfirmDialog extends StatelessWidget {
                       return Row(
                         children: <Widget>[
                           Expanded(child: cancelBtn),
-                          const SizedBox(width: AppSpacing.s12),
+                          const SizedBox(width: 10),
                           Expanded(child: confirmBtn),
                         ],
                       );
