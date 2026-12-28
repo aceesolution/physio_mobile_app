@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_elevation.dart';
 import '../../../app/theme/app_spacing.dart';
 
 /// Visual hierarchy variants for [AppButton].
@@ -102,7 +103,8 @@ class _AppButtonState extends State<AppButton> {
 
     final labelStyle = (textTheme.labelLarge ?? const TextStyle()).copyWith(
       fontSize: widget.size == AppButtonSize.compact ? 14 : 15,
-      fontWeight: FontWeight.w500,
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.1,
       color: palette.foreground,
     );
 
@@ -160,57 +162,70 @@ class _AppButtonState extends State<AppButton> {
         ? palette.pressedBackground
         : palette.background;
 
-    final buttonVisual = AnimatedContainer(
-      duration: const Duration(milliseconds: 120),
-      constraints: BoxConstraints(
-        minWidth: AppSpacing.minTouchTarget,
-        minHeight: visualMinHeight,
-      ),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
-        border: palette.borderColor != null
-            ? Border.all(
-                color: _isFocused ? colors.brandPrimary : palette.borderColor!,
-                width: _isFocused ? 1.5 : 1,
-              )
-            : (_isFocused
-                  ? Border.all(color: colors.brandPrimary, width: 1.5)
-                  : null),
-        boxShadow: _isFocused
-            ? <BoxShadow>[
-                BoxShadow(
-                  color: colors.brandFocusRing,
-                  blurRadius: 0,
-                  spreadRadius: 3,
-                ),
-              ]
-            : null,
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
-        child: InkWell(
-          onTap: isEnabled ? widget.onPressed : null,
-          onHighlightChanged: (value) {
-            if (_isPressed != value) {
-              setState(() => _isPressed = value);
-            }
-          },
-          onFocusChange: (value) {
-            if (_isFocused != value) {
-              setState(() => _isFocused = value);
-            }
-          },
-          borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
-          splashColor: palette.splashColor,
-          highlightColor: palette.pressedBackground.withValues(alpha: 0.4),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: horizontalPadding,
-              vertical: AppSpacing.s8,
+    final hasSubtleElevation =
+        isEnabled &&
+        !_isPressed &&
+        (widget.variant == AppButtonVariant.primary ||
+            widget.variant == AppButtonVariant.danger);
+
+    final buttonVisual = AnimatedScale(
+      scale: _isPressed && isEnabled ? 0.975 : 1.0,
+      duration: const Duration(milliseconds: 90),
+      curve: Curves.easeOutCubic,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 120),
+        constraints: BoxConstraints(
+          minWidth: AppSpacing.minTouchTarget,
+          minHeight: visualMinHeight,
+        ),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(10),
+          border: palette.borderColor != null
+              ? Border.all(
+                  color: _isFocused
+                      ? colors.brandPrimary
+                      : palette.borderColor!,
+                  width: _isFocused ? 1.5 : 1,
+                )
+              : (_isFocused
+                    ? Border.all(color: colors.brandPrimary, width: 1.5)
+                    : null),
+          boxShadow: _isFocused
+              ? <BoxShadow>[
+                  BoxShadow(
+                    color: colors.brandFocusRing,
+                    blurRadius: 0,
+                    spreadRadius: 3,
+                  ),
+                ]
+              : (hasSubtleElevation ? AppElevation.level1 : null),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          borderRadius: BorderRadius.circular(10),
+          child: InkWell(
+            onTap: isEnabled ? widget.onPressed : null,
+            onHighlightChanged: (value) {
+              if (_isPressed != value) {
+                setState(() => _isPressed = value);
+              }
+            },
+            onFocusChange: (value) {
+              if (_isFocused != value) {
+                setState(() => _isFocused = value);
+              }
+            },
+            borderRadius: BorderRadius.circular(10),
+            splashColor: palette.splashColor,
+            highlightColor: palette.pressedBackground.withValues(alpha: 0.4),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: horizontalPadding,
+                vertical: AppSpacing.s8,
+              ),
+              child: content,
             ),
-            child: content,
           ),
         ),
       ),
