@@ -4,8 +4,8 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../buttons/app_button.dart';
 
-/// Centered empty-state view with icon, localized title, optional message, and
-/// optional action button.
+/// Centered empty-state view with flat rounded icon tile, crisp headline,
+/// optional message, and optional action button.
 class EmptyState extends StatelessWidget {
   /// Creates an [EmptyState].
   const EmptyState({
@@ -17,7 +17,7 @@ class EmptyState extends StatelessWidget {
     super.key,
   });
 
-  /// Illustrative icon shown inside a soft neutral circle.
+  /// Illustrative icon shown inside a clean neutral rounded square.
   final IconData icon;
 
   /// Primary localized empty-state headline.
@@ -39,29 +39,34 @@ class EmptyState extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.s24),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s24,
+          vertical: AppSpacing.s32,
+        ),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 340),
+          constraints: const BoxConstraints(maxWidth: 320),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Container(
-                width: 56,
-                height: 56,
+                width: 52,
+                height: 52,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: colors.hoverGhost,
+                  color: colors.canvas,
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: colors.border),
                 ),
                 alignment: Alignment.center,
-                child: Icon(icon, size: 28, color: colors.textSecondary),
+                child: Icon(icon, size: 24, color: colors.textSubtle),
               ),
               const SizedBox(height: AppSpacing.s16),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: (textTheme.headlineSmall ?? const TextStyle()).copyWith(
+                style: (textTheme.titleMedium ?? const TextStyle()).copyWith(
                   color: colors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.2,
                 ),
               ),
               if (message != null && message!.isNotEmpty) ...<Widget>[
@@ -69,8 +74,9 @@ class EmptyState extends StatelessWidget {
                 Text(
                   message!,
                   textAlign: TextAlign.center,
-                  style: (textTheme.bodyMedium ?? const TextStyle()).copyWith(
+                  style: (textTheme.bodySmall ?? const TextStyle()).copyWith(
                     color: colors.textSecondary,
+                    height: 1.5,
                   ),
                 ),
               ],
@@ -80,6 +86,7 @@ class EmptyState extends StatelessWidget {
                   label: actionLabel!,
                   onPressed: onAction,
                   variant: AppButtonVariant.primary,
+                  size: AppButtonSize.compact,
                 ),
               ],
             ],
