@@ -17,4 +17,9 @@ abstract final class ApiEndpoints {
   static const String conditions = '/conditions';
   static String conditionDetail(String id) => '/conditions/${id.trim()}';
   static const String exercises = '/exercises';
+  static String exerciseDetail(String id) => '/exercises/${id.trim()}';
+  static const String enquiries = '/enquiries';
+  static String enquiryDetail(String id) => '/enquiries/${id.trim()}';
+  static const String waitlist = '/waitlist';
+  static String waitlistDetail(String id) => '/waitlist/${id.trim()}';
 }
