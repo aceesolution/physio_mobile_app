@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_elevation.dart';
 import '../../../app/theme/app_spacing.dart';
 
 /// Option model for [AppSegmentedButton].
@@ -19,8 +20,7 @@ class AppSegmentOption<T> {
   final IconData? icon;
 }
 
-/// Horizontal segmented selector using a 10% brand tint and brand border on
-/// the active option.
+/// Minimal flat track-based segmented selector with an animated active thumb.
 class AppSegmentedButton<T> extends StatelessWidget {
   /// Creates an [AppSegmentedButton].
   const AppSegmentedButton({
@@ -48,53 +48,54 @@ class AppSegmentedButton<T> extends StatelessWidget {
     final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
 
-    return Row(
-      children: List<Widget>.generate(options.length, (index) {
-        final option = options[index];
-        final isSelected = option.value == selectedValue;
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: colors.hoverSecondary,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        children: List<Widget>.generate(options.length, (index) {
+          final option = options[index];
+          final isSelected = option.value == selectedValue;
+          final foreground = !enabled
+              ? colors.textSubtle
+              : (isSelected ? colors.textPrimary : colors.textSecondary);
 
-        final background = !enabled
-            ? colors.hoverSecondary
-            : (isSelected ? colors.brandSelectedTint : colors.surface);
-        final borderColor = !enabled
-            ? colors.border
-            : (isSelected ? colors.brandPrimary : colors.inputBorder);
-        final foreground = !enabled
-            ? colors.textSubtle
-            : (isSelected ? colors.brandPrimary : colors.textSecondary);
-
-        return Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(
-              right: index < options.length - 1 ? AppSpacing.s8 : 0,
-            ),
+          return Expanded(
             child: Semantics(
               button: true,
               selected: isSelected,
               enabled: enabled,
               label: option.label,
               child: Material(
-                color: background,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
+                type: MaterialType.transparency,
+                borderRadius: BorderRadius.circular(9),
                 child: InkWell(
                   onTap: enabled ? () => onChanged(option.value) : null,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
-                  child: Container(
+                  borderRadius: BorderRadius.circular(9),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOutCubic,
                     constraints: const BoxConstraints(
-                      minHeight: AppSpacing.minTouchTarget,
+                      minHeight: AppSpacing.compactButtonVisualHeight,
                     ),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.s12,
+                      horizontal: AppSpacing.s8,
                       vertical: AppSpacing.s8,
                     ),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(
-                        AppSpacing.radiusControl,
-                      ),
-                      border: Border.all(
-                        color: borderColor,
-                        width: isSelected ? 1.5 : 1,
-                      ),
+                      color: isSelected
+                          ? (enabled ? colors.surface : colors.hoverGhost)
+                          : colors.surface.withValues(alpha: 0.0),
+                      borderRadius: BorderRadius.circular(9),
+                      border: isSelected && enabled
+                          ? Border.all(color: colors.border)
+                          : null,
+                      boxShadow: isSelected && enabled
+                          ? AppElevation.level1
+                          : null,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -103,7 +104,9 @@ class AppSegmentedButton<T> extends StatelessWidget {
                           Icon(
                             option.icon,
                             size: AppSpacing.iconSm,
-                            color: foreground,
+                            color: isSelected && enabled
+                                ? colors.brandPrimary
+                                : foreground,
                           ),
                           const SizedBox(width: AppSpacing.s4),
                         ],
@@ -119,6 +122,7 @@ class AppSegmentedButton<T> extends StatelessWidget {
                                   fontWeight: isSelected
                                       ? FontWeight.w600
                                       : FontWeight.w500,
+                                  letterSpacing: -0.1,
                                 ),
                           ),
                         ),
@@ -128,9 +132,9 @@ class AppSegmentedButton<T> extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-        );
-      }),
+          );
+        }),
+      ),
     );
   }
 }
