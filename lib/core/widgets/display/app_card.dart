@@ -5,8 +5,8 @@ import '../../../app/theme/app_elevation.dart';
 import '../../../app/theme/app_spacing.dart';
 
 /// Surface card with 12 px radius, 1 px `#E5E7EB` border, Level 1 shadow,
-/// optional header/footer slots, dense spacing option, and tap ripple.
-class AppCard extends StatelessWidget {
+/// optional header/footer slots, dense spacing option, and subtle press scale.
+class AppCard extends StatefulWidget {
   /// Creates an [AppCard].
   const AppCard({
     required this.child,
@@ -30,7 +30,7 @@ class AppCard extends StatelessWidget {
   /// Optional footer rendered below a 1 px top divider.
   final Widget? footer;
 
-  /// Optional tap callback enabling ripple feedback.
+  /// Optional tap callback enabling ripple and press-scale feedback.
   final VoidCallback? onTap;
 
   /// Uses 12 dp inner padding instead of 16 dp when true.
@@ -49,12 +49,19 @@ class AppCard extends StatelessWidget {
   final String? semanticLabel;
 
   @override
+  State<AppCard> createState() => _AppCardState();
+}
+
+class _AppCardState extends State<AppCard> {
+  bool _isPressed = false;
+
+  @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final padValue = dense
+    final padValue = widget.dense
         ? AppSpacing.denseCardPadding
         : AppSpacing.cardPadding;
-    final effectivePadding = padding ?? EdgeInsets.all(padValue);
+    final effectivePadding = widget.padding ?? EdgeInsets.all(padValue);
     final headerFooterPadding = EdgeInsets.symmetric(
       horizontal: padValue,
       vertical: AppSpacing.s12,
@@ -64,32 +71,37 @@ class AppCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        if (header != null) ...<Widget>[
-          Padding(padding: headerFooterPadding, child: header!),
+        if (widget.header != null) ...<Widget>[
+          Padding(padding: headerFooterPadding, child: widget.header!),
           Divider(height: 1, thickness: 1, color: colors.border),
         ],
-        Padding(padding: effectivePadding, child: child),
-        if (footer != null) ...<Widget>[
+        Padding(padding: effectivePadding, child: widget.child),
+        if (widget.footer != null) ...<Widget>[
           Divider(height: 1, thickness: 1, color: colors.border),
-          Padding(padding: headerFooterPadding, child: footer!),
+          Padding(padding: headerFooterPadding, child: widget.footer!),
         ],
       ],
     );
 
     final card = DecoratedBox(
       decoration: BoxDecoration(
-        color: backgroundColor ?? colors.surface,
+        color: widget.backgroundColor ?? colors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        border: Border.all(color: borderColor ?? colors.border),
+        border: Border.all(color: widget.borderColor ?? colors.border),
         boxShadow: AppElevation.level1,
       ),
       child: Material(
         type: MaterialType.transparency,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
         clipBehavior: Clip.antiAlias,
-        child: onTap != null
+        child: widget.onTap != null
             ? InkWell(
-                onTap: onTap,
+                onTap: widget.onTap,
+                onHighlightChanged: (value) {
+                  if (_isPressed != value) {
+                    setState(() => _isPressed = value);
+                  }
+                },
                 borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
                 child: inner,
               )
@@ -97,7 +109,16 @@ class AppCard extends StatelessWidget {
       ),
     );
 
-    if (onTap == null) return card;
-    return Semantics(button: true, label: semanticLabel, child: card);
+    if (widget.onTap == null) return card;
+    return Semantics(
+      button: true,
+      label: widget.semanticLabel,
+      child: AnimatedScale(
+        scale: _isPressed ? 0.988 : 1.0,
+        duration: const Duration(milliseconds: 100),
+        curve: Curves.easeOutCubic,
+        child: card,
+      ),
+    );
   }
 }
