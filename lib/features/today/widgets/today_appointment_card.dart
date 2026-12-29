@@ -52,105 +52,149 @@ class TodayAppointmentCard extends StatelessWidget {
     final hasPrimary =
         primaryActionLabel != null && primaryActionLabel!.isNotEmpty;
 
+    final toneColors = colors.status(statusTone);
+
     return AppCard(
+      padding: EdgeInsets.zero,
       onTap: onTap,
       semanticLabel: patientName,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
+      child: Stack(
         children: <Widget>[
-          _TopMetaRow(
-            timeLabel: timeLabel,
-            patientCode: patientCode,
-            statusLabel: statusLabel,
-            statusTone: statusTone,
-            statusIcon: statusIcon,
-          ),
-          const SizedBox(height: AppSpacing.s8),
-          Text.rich(
-            TextSpan(
-              text: patientName,
-              style: (textTheme.headlineSmall ?? const TextStyle()).copyWith(
-                color: colors.textPrimary,
-              ),
-              children: <InlineSpan>[
-                if (ageGenderLabel.isNotEmpty)
-                  TextSpan(
-                    text: '  ·  $ageGenderLabel',
-                    style: (textTheme.bodyMedium ?? const TextStyle()).copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
-              ],
+          Positioned(
+            top: 0,
+            bottom: 0,
+            left: 0,
+            width: 3,
+            child: ColoredBox(
+              color: statusTone == StatusTone.neutral
+                  ? colors.border
+                  : toneColors.text,
             ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: AppSpacing.s8),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final textScale = MediaQuery.textScalerOf(context).scale(1);
-              final shouldStack =
-                  constraints.maxWidth < 250 || textScale > 1.25;
-
-              final condition = Text(
-                conditionLabel,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: (textTheme.bodyMedium ?? const TextStyle()).copyWith(
-                  color: colors.textSecondary,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.cardPadding + 3,
+              AppSpacing.s12,
+              AppSpacing.cardPadding,
+              AppSpacing.s12,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                _TopMetaRow(
+                  timeLabel: timeLabel,
+                  patientCode: patientCode,
+                  statusLabel: statusLabel,
+                  statusTone: statusTone,
+                  statusIcon: statusIcon,
                 ),
-              );
-
-              final session = Text(
-                sessionProgressLabel,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.tabular(
-                  (textTheme.bodySmall ?? const TextStyle()).copyWith(
-                    color: colors.textSecondary,
-                  ),
-                ),
-              );
-
-              if (shouldStack) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+                const SizedBox(height: AppSpacing.s8),
+                Row(
                   children: <Widget>[
-                    condition,
-                    if (sessionProgressLabel.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: 2),
-                      session,
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          text: patientName,
+                          style: (textTheme.titleMedium ?? const TextStyle())
+                              .copyWith(
+                                color: colors.textPrimary,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.2,
+                              ),
+                          children: <InlineSpan>[
+                            if (ageGenderLabel.isNotEmpty)
+                              TextSpan(
+                                text: '  ·  $ageGenderLabel',
+                                style:
+                                    (textTheme.bodySmall ?? const TextStyle())
+                                        .copyWith(color: colors.textSecondary),
+                              ),
+                          ],
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (onTap != null) ...<Widget>[
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: colors.textSubtle,
+                      ),
                     ],
                   ],
-                );
-              }
+                ),
+                const SizedBox(height: AppSpacing.s4),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final textScale = MediaQuery.textScalerOf(context).scale(1);
+                    final shouldStack =
+                        constraints.maxWidth < 250 || textScale > 1.25;
 
-              return Row(
-                children: <Widget>[
-                  Expanded(child: condition),
-                  if (sessionProgressLabel.isNotEmpty) ...<Widget>[
-                    const SizedBox(width: AppSpacing.s8),
-                    Flexible(fit: FlexFit.loose, child: session),
-                  ],
+                    final condition = Text(
+                      conditionLabel,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: (textTheme.bodySmall ?? const TextStyle())
+                          .copyWith(color: colors.textSecondary),
+                    );
+
+                    final session = Text(
+                      sessionProgressLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.tabular(
+                        (textTheme.labelSmall ?? const TextStyle()).copyWith(
+                          color: colors.textSubtle,
+                        ),
+                      ),
+                    );
+
+                    if (shouldStack) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          condition,
+                          if (sessionProgressLabel.isNotEmpty) ...<Widget>[
+                            const SizedBox(height: 2),
+                            session,
+                          ],
+                        ],
+                      );
+                    }
+
+                    return Row(
+                      children: <Widget>[
+                        Expanded(child: condition),
+                        if (sessionProgressLabel.isNotEmpty) ...<Widget>[
+                          const SizedBox(width: AppSpacing.s8),
+                          Flexible(fit: FlexFit.loose, child: session),
+                        ],
+                      ],
+                    );
+                  },
+                ),
+                if (hasSecondary || hasPrimary) ...<Widget>[
+                  const SizedBox(height: AppSpacing.s12),
+                  const AppDivider(),
+                  const SizedBox(height: AppSpacing.s12),
+                  _ActionRow(
+                    secondaryActionLabel: secondaryActionLabel,
+                    primaryActionLabel: primaryActionLabel,
+                    isSecondaryActionEnabled: isSecondaryActionEnabled,
+                    isPrimaryActionEnabled: isPrimaryActionEnabled,
+                    hasSecondary: hasSecondary,
+                    hasPrimary: hasPrimary,
+                    onSecondaryAction: onSecondaryAction,
+                    onPrimaryAction: onPrimaryAction,
+                  ),
                 ],
-              );
-            },
-          ),
-          if (hasSecondary || hasPrimary) ...<Widget>[
-            const SizedBox(height: AppSpacing.s16),
-            _ActionRow(
-              secondaryActionLabel: secondaryActionLabel,
-              primaryActionLabel: primaryActionLabel,
-              isSecondaryActionEnabled: isSecondaryActionEnabled,
-              isPrimaryActionEnabled: isPrimaryActionEnabled,
-              hasSecondary: hasSecondary,
-              hasPrimary: hasPrimary,
-              onSecondaryAction: onSecondaryAction,
-              onPrimaryAction: onPrimaryAction,
+              ],
             ),
-          ],
+          ),
         ],
       ),
     );
@@ -177,29 +221,43 @@ class _TopMetaRow extends StatelessWidget {
     final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
 
-    final timeAndCode = Text.rich(
-      TextSpan(
-        text: timeLabel,
-        style: AppTextStyles.tabular(
-          (textTheme.labelMedium ?? const TextStyle()).copyWith(
-            color: colors.info.text,
-            fontWeight: FontWeight.w600,
+    final timeAndCode = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: colors.canvas,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: colors.border),
+          ),
+          child: Text(
+            timeLabel,
+            style: AppTextStyles.tabular(
+              (textTheme.labelSmall ?? const TextStyle()).copyWith(
+                color: colors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ),
-        children: <InlineSpan>[
-          if (patientCode.isNotEmpty)
-            TextSpan(
-              text: '  •  $patientCode',
+        if (patientCode.isNotEmpty) ...<Widget>[
+          const SizedBox(width: AppSpacing.s8),
+          Flexible(
+            child: Text(
+              patientCode,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppTextStyles.tabular(
-                (textTheme.labelMedium ?? const TextStyle()).copyWith(
-                  color: colors.textSecondary,
+                (textTheme.labelSmall ?? const TextStyle()).copyWith(
+                  color: colors.textSubtle,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
+          ),
         ],
-      ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+      ],
     );
 
     final badge = StatusBadge(
@@ -265,10 +323,14 @@ class _ActionRow extends StatelessWidget {
         final stackVertically =
             bothPresent && (constraints.maxWidth < 260 || textScale > 1.2);
 
+        final isCancel = secondaryActionLabel?.trim().toLowerCase() == 'cancel';
         final secondaryBtn = hasSecondary
             ? AppButton(
                 label: secondaryActionLabel!,
-                variant: AppButtonVariant.secondary,
+                variant: isCancel
+                    ? AppButtonVariant.dangerOutline
+                    : AppButtonVariant.secondary,
+                size: AppButtonSize.compact,
                 isFullWidth: true,
                 onPressed: isSecondaryActionEnabled ? onSecondaryAction : null,
               )
@@ -278,6 +340,7 @@ class _ActionRow extends StatelessWidget {
             ? AppButton(
                 label: primaryActionLabel!,
                 variant: AppButtonVariant.primary,
+                size: AppButtonSize.compact,
                 isFullWidth: true,
                 onPressed: isPrimaryActionEnabled ? onPrimaryAction : null,
               )
