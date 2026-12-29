@@ -10,9 +10,19 @@ abstract final class ApiEndpoints {
   static const String verify2fa = '/auth/2fa/verify';
   static const String refreshToken = '/auth/token/refresh';
   static const String dashboard = '/dashboard';
+  static const String appointments = '/appointments';
+  static String appointmentDetail(String id) => '/appointments/${id.trim()}';
+  static String appointmentStatus(String id) =>
+      '/appointments/${id.trim()}/status';
+  static const String appointmentCalendar = '/appointments/calendar';
+  static const String appointmentSlots = '/appointments/slots';
+  static const String appointmentSeries = '/appointments/series';
   static const String appointmentOptions = '/appointments/options';
   static const String appointmentRequests = '/appointment-requests';
   static const String patients = '/patients';
+  static const String patientDuplicates = '/patients/duplicates';
+  static const String patientPhysios = '/patients/physios';
+  static const String patientFormSettings = '/settings/patient-form';
   static String patientDetail(String id) => '/patients/${id.trim()}';
   static const String conditions = '/conditions';
   static String conditionDetail(String id) => '/conditions/${id.trim()}';
@@ -22,4 +32,10 @@ abstract final class ApiEndpoints {
   static String enquiryDetail(String id) => '/enquiries/${id.trim()}';
   static const String waitlist = '/waitlist';
   static String waitlistDetail(String id) => '/waitlist/${id.trim()}';
+  static const String classes = '/classes';
+  static String classDetail(String id) => '/classes/${id.trim()}';
+  static String classCancel(String id) => '/classes/${id.trim()}/cancel';
+  static String classRoster(String id) => '/classes/${id.trim()}/roster';
+  static String classRosterItem(String classId, String bookingId) =>
+      '/classes/${classId.trim()}/roster/${bookingId.trim()}';
 }
