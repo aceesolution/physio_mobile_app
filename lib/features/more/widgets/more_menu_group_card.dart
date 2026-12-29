@@ -33,12 +33,13 @@ class MoreMenuGroupCard extends StatelessWidget {
             bottom: AppSpacing.s8,
           ),
           child: Text(
-            group.title,
+            group.title.toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: (textTheme.labelLarge ?? const TextStyle()).copyWith(
+            style: (textTheme.labelMedium ?? const TextStyle()).copyWith(
               color: colors.textSecondary,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.6,
             ),
           ),
         ),
