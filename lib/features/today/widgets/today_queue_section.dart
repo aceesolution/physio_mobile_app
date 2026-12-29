@@ -92,50 +92,61 @@ class TodayQueueSection extends StatelessWidget {
           ),
         ],
         const SizedBox(height: AppSpacing.s16),
-        if (errorMessage != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.pageMargin,
-            ),
-            child: ErrorView(
-              title: errorTitle,
-              message: errorMessage,
-              retryLabel: errorRetryLabel,
-              onRetry: onRetry,
-            ),
-          )
-        else if (queueSections.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.pageMargin,
-            ),
-            child: EmptyState(
-              icon: Icons.event_available_outlined,
-              title: emptyTitle,
-              message: emptyMessage,
-              actionLabel: emptyActionLabel,
-              onAction: onEmptyAction,
-            ),
-          )
-        else
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.pageMargin,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: List<Widget>.generate(queueSections.length, (index) {
-                return Padding(
-                  padding: EdgeInsets.only(
-                    bottom: index < queueSections.length - 1
-                        ? AppSpacing.s20
-                        : 0,
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          child: errorMessage != null
+              ? Padding(
+                  key: const ValueKey<String>('error'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.pageMargin,
                   ),
-                  child: queueSections[index],
-                );
-              }),
-            ),
-          ),
+                  child: ErrorView(
+                    title: errorTitle,
+                    message: errorMessage,
+                    retryLabel: errorRetryLabel,
+                    onRetry: onRetry,
+                  ),
+                )
+              : queueSections.isEmpty
+              ? Padding(
+                  key: const ValueKey<String>('empty'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.pageMargin,
+                  ),
+                  child: EmptyState(
+                    icon: Icons.event_available_outlined,
+                    title: emptyTitle,
+                    message: emptyMessage,
+                    actionLabel: emptyActionLabel,
+                    onAction: onEmptyAction,
+                  ),
+                )
+              : Padding(
+                  key: ValueKey<String>(
+                    'list-${selectedFilterId ?? 'all'}-${queueSections.length}',
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.pageMargin,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: List<Widget>.generate(queueSections.length, (
+                      index,
+                    ) {
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          bottom: index < queueSections.length - 1
+                              ? AppSpacing.s20
+                              : 0,
+                        ),
+                        child: queueSections[index],
+                      );
+                    }),
+                  ),
+                ),
+        ),
       ],
     );
   }

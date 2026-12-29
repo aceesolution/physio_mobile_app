@@ -23,16 +23,26 @@ class TodayDoctorQueueHeader extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
-          Icon(icon, size: AppSpacing.iconMd, color: colors.info.text),
+          Container(
+            width: 26,
+            height: 26,
+            decoration: BoxDecoration(
+              color: colors.info.fill,
+              borderRadius: BorderRadius.circular(7),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, size: 15, color: colors.info.text),
+          ),
           const SizedBox(width: AppSpacing.s8),
           Expanded(
             child: Text(
-              label,
+              label.toUpperCase(),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: (textTheme.titleMedium ?? const TextStyle()).copyWith(
-                color: colors.textPrimary,
+              style: (textTheme.labelMedium ?? const TextStyle()).copyWith(
+                color: colors.textSecondary,
                 fontWeight: FontWeight.w600,
+                letterSpacing: 0.6,
               ),
             ),
           ),
