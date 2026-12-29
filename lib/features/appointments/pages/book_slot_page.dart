@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../core/widgets/widgets.dart';
-import '../data/appointments_view_models.dart';
 import '../data/book_slot_models.dart';
 import '../widgets/appointment_time_slot_grid.dart';
-import '../widgets/appointments_day_strip.dart';
 
 /// Appointment booking screen allowing staff to select a patient,
-/// physiotherapist, dual BS/AD date, and available time slot with a sticky
-/// summary bar and confirmation button.
-class BookSlotPage extends StatelessWidget {
-  /// Creates a [BookSlotPage].
+/// physiotherapist, date (text field with calendar picker), time slot,
+/// optional course of visits (`daily`, `alternate`, `weekdays` per
+/// `POST /api/v1/appointments/series`), and notes.
+class BookSlotPage extends StatefulWidget {
   const BookSlotPage({
     required this.strings,
     required this.patients,
@@ -22,19 +21,28 @@ class BookSlotPage extends StatelessWidget {
     required this.physios,
     required this.selectedPhysioId,
     required this.onPhysioSelected,
-    required this.bsMonthYear,
-    required this.days,
-    required this.selectedDayId,
-    required this.onDaySelected,
+    required this.selectedDate,
+    required this.onDateSelected,
+    this.kindOptions = const <AppDropdownOption<String>>[],
+    this.selectedKind,
+    this.onKindSelected,
     required this.timeSlots,
     required this.selectedSlotId,
     required this.onSlotSelected,
     required this.onConfirmBooking,
-    this.adMonthYear,
     this.summaryText,
+    this.dateSecondaryText,
     this.patientSearchController,
     this.onPatientSearchChanged,
     this.onPatientSearchClear,
+    this.selectedCoursePattern = 'single',
+    this.onCoursePatternSelected,
+    this.courseCount = 1,
+    this.onCourseCountChanged,
+    this.selectedCourseWeekdays = const <int>[],
+    this.onCourseWeekdaysChanged,
+    this.noteController,
+    this.onNoteChanged,
     this.isLoadingSlots = false,
     this.isSubmitting = false,
     this.errorMessage,
@@ -43,114 +51,187 @@ class BookSlotPage extends StatelessWidget {
     super.key,
   });
 
-  /// Localized copy bundle.
   final BookSlotScreenStrings strings;
-
-  /// Matching patient options displayed under the search bar.
   final List<BookSlotPatientOption> patients;
-
-  /// Currently selected patient id.
   final String? selectedPatientId;
-
-  /// Called when the user selects a patient card.
   final ValueChanged<String> onPatientSelected;
-
-  /// Selectable physiotherapists.
   final List<BookSlotPhysioOption> physios;
-
-  /// Currently selected physiotherapist id.
   final String? selectedPhysioId;
-
-  /// Called when the user selects a physiotherapist card.
   final ValueChanged<String> onPhysioSelected;
-
-  /// Primary Bikram Sambat month/year label.
-  final String bsMonthYear;
-
-  /// Optional secondary AD month/year label.
-  final String? adMonthYear;
-
-  /// Horizontal dual-date day options.
-  final List<AppointmentDayOption> days;
-
-  /// Currently selected day id.
-  final String selectedDayId;
-
-  /// Called when the user selects a day card.
-  final ValueChanged<String> onDaySelected;
-
-  /// Available and unavailable time slots for the selected day/physio.
+  final DateTime selectedDate;
+  final ValueChanged<DateTime> onDateSelected;
+  final List<AppDropdownOption<String>> kindOptions;
+  final String? selectedKind;
+  final ValueChanged<String>? onKindSelected;
+  final String? dateSecondaryText;
   final List<BookSlotTimeOption> timeSlots;
-
-  /// Currently selected slot id.
   final String? selectedSlotId;
-
-  /// Called when an available time slot is tapped.
   final ValueChanged<String> onSlotSelected;
-
-  /// Called when Confirm Booking is pressed.
   final VoidCallback? onConfirmBooking;
-
-  /// Pre-formatted summary displayed above Confirm Booking.
   final String? summaryText;
-
-  /// Optional search controller for the patient search bar.
   final TextEditingController? patientSearchController;
-
-  /// Debounced patient search callback.
   final ValueChanged<String>? onPatientSearchChanged;
-
-  /// Clear patient search callback.
   final VoidCallback? onPatientSearchClear;
 
-  /// Shows time-slot loading skeletons when true.
+  /// `'single'` (POST /appointments), or `'daily'` / `'alternate'` / `'weekdays'`
+  /// matching `PatternEnum` on `POST /api/v1/appointments/series`.
+  final String selectedCoursePattern;
+  final ValueChanged<String>? onCoursePatternSelected;
+
+  /// Number of visits (1–60) when booking a course of visits.
+  final int courseCount;
+  final ValueChanged<int>? onCourseCountChanged;
+
+  /// Python weekday indices (`Mon=0 .. Sun=6`) for `pattern: 'weekdays'`.
+  final List<int> selectedCourseWeekdays;
+  final ValueChanged<List<int>>? onCourseWeekdaysChanged;
+
+  final TextEditingController? noteController;
+  final ValueChanged<String>? onNoteChanged;
   final bool isLoadingSlots;
-
-  /// Displays a blocking spinner and disables actions when true.
   final bool isSubmitting;
-
-  /// Non-null message displays [ErrorView] in the time-slot section.
   final String? errorMessage;
-
-  /// Retry callback passed to [ErrorView].
   final VoidCallback? onRetry;
-
-  /// Optional inline banner rendered directly below the app bar.
   final Widget? banner;
 
+  @override
+  State<BookSlotPage> createState() => _BookSlotPageState();
+}
+
+class _BookSlotPageState extends State<BookSlotPage> {
+  static const _weekdayOptions = <({int index, String label})>[
+    (index: 0, label: 'Mon'),
+    (index: 1, label: 'Tue'),
+    (index: 2, label: 'Wed'),
+    (index: 3, label: 'Thu'),
+    (index: 4, label: 'Fri'),
+    (index: 5, label: 'Sat'),
+    (index: 6, label: 'Sun'),
+  ];
+
+  late final TextEditingController _countController;
+
+  @override
+  void initState() {
+    super.initState();
+    _countController = TextEditingController(
+      text: widget.courseCount >= 1 ? '${widget.courseCount}' : '1',
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant BookSlotPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.courseCount != widget.courseCount) {
+      final nextText = '${widget.courseCount}';
+      if (_countController.text != nextText) {
+        _countController.text = nextText;
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _countController.dispose();
+    super.dispose();
+  }
+
+  bool get _isSeries => widget.selectedCoursePattern != 'single';
+
+  bool get _hasValidCourse {
+    if (!_isSeries) return true;
+    final count = int.tryParse(_countController.text.trim()) ?? 0;
+    if (count < 1 || count > 60) return false;
+    if (widget.selectedCoursePattern == 'weekdays' &&
+        widget.selectedCourseWeekdays.isEmpty) {
+      return false;
+    }
+    return true;
+  }
+
   bool get _canConfirm =>
-      !isSubmitting &&
-      !isLoadingSlots &&
-      selectedPatientId != null &&
-      selectedPhysioId != null &&
-      selectedSlotId != null &&
-      onConfirmBooking != null;
+      !widget.isSubmitting &&
+      !widget.isLoadingSlots &&
+      widget.selectedPatientId != null &&
+      widget.selectedPhysioId != null &&
+      widget.selectedSlotId != null &&
+      _hasValidCourse &&
+      widget.onConfirmBooking != null;
+
+  String _formatDate(DateTime date) {
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  Future<void> _pickDate() async {
+    if (widget.isSubmitting) return;
+    FocusScope.of(context).unfocus();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final initial = widget.selectedDate.isBefore(today)
+        ? today
+        : widget.selectedDate;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 365)),
+      helpText: widget.strings.dateFieldLabel,
+    );
+    if (!mounted || picked == null) return;
+    widget.onDateSelected(DateTime(picked.year, picked.month, picked.day));
+  }
+
+  void _toggleWeekday(int dayIndex) {
+    if (widget.isSubmitting || widget.onCourseWeekdaysChanged == null) return;
+    final next = List<int>.from(widget.selectedCourseWeekdays);
+    if (next.contains(dayIndex)) {
+      next.remove(dayIndex);
+    } else {
+      next.add(dayIndex);
+      next.sort();
+    }
+    widget.onCourseWeekdaysChanged!(next);
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
+    final s = widget.strings;
+    final enabled = !widget.isSubmitting;
+
+    final courseOptions = <AppDropdownOption<String>>[
+      AppDropdownOption<String>(value: 'single', label: s.courseSingleLabel),
+      AppDropdownOption<String>(value: 'daily', label: s.courseDailyLabel),
+      AppDropdownOption<String>(
+        value: 'alternate',
+        label: s.courseAlternateLabel,
+      ),
+      AppDropdownOption<String>(
+        value: 'weekdays',
+        label: s.courseWeekdaysLabel,
+      ),
+    ];
 
     return AppBlockingOverlay(
-      isLoading: isSubmitting,
-      message: strings.bookingMessage,
+      isLoading: widget.isSubmitting,
+      message: s.bookingMessage,
       child: AppScaffold(
         usePagePadding: false,
-        banner: banner,
-        appBar: AppAppBar(
-          title: strings.pageTitle,
-          subtitle: strings.pageSubtitle,
-          toolbarHeight: 60,
-        ),
+        banner: widget.banner,
+        appBar: AppAppBar(title: s.pageTitle),
         bottomActionBar: AppBottomActionBar(
-          primaryLabel: strings.confirmBookingLabel,
-          isPrimaryLoading: isSubmitting,
+          primaryLabel: s.confirmBookingLabel,
+          isPrimaryLoading: widget.isSubmitting,
           isPrimaryEnabled: _canConfirm,
-          onPrimary: _canConfirm ? onConfirmBooking : null,
+          onPrimary: _canConfirm ? widget.onConfirmBooking : null,
           respectKeyboardInsets: false,
-          header: summaryText != null && summaryText!.isNotEmpty
+          header: widget.summaryText != null && widget.summaryText!.isNotEmpty
               ? Text(
-                  summaryText!,
+                  widget.summaryText!,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
@@ -165,163 +246,349 @@ class BookSlotPage extends StatelessWidget {
         ),
         body: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.only(
-            top: AppSpacing.s16,
-            bottom: AppSpacing.s24,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.pageMargin,
+            AppSpacing.s16,
+            AppSpacing.pageMargin,
+            AppSpacing.s32,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pageMargin,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    SectionHeader(title: strings.patientSectionTitle),
-                    const SizedBox(height: AppSpacing.s8),
-                    AppSearchField(
-                      controller: patientSearchController,
-                      hintText: strings.patientSearchHint,
-                      clearTooltip: strings.clearSearchTooltip,
-                      enabled: !isSubmitting,
-                      onChanged: onPatientSearchChanged,
-                      onClear: onPatientSearchClear,
+              _BookingSectionCard(
+                icon: Icons.badge_outlined,
+                title: '${s.patientSectionTitle} & ${s.physioSectionTitle}',
+                children: <Widget>[
+                  AppSelectSheetField<String>(
+                    label: s.patientSectionTitle,
+                    isRequired: true,
+                    enabled: enabled,
+                    value: widget.selectedPatientId,
+                    hintText: s.patientSearchHint,
+                    sheetTitle: 'Select ${s.patientSectionTitle.toLowerCase()}',
+                    searchHint: s.patientSearchHint,
+                    emptySearchMessage: s.emptyPatientsTitle,
+                    leadingIcon: Icon(
+                      Icons.person_outline_rounded,
+                      size: 18,
+                      color: colors.textSecondary,
                     ),
-                    const SizedBox(height: AppSpacing.s12),
-                    if (patients.isEmpty)
-                      EmptyState(
-                        icon: Icons.person_search_outlined,
-                        title: strings.emptyPatientsTitle,
-                      )
-                    else
-                      ...List<Widget>.generate(patients.length, (index) {
-                        final patient = patients[index];
-                        final isSelected = patient.id == selectedPatientId;
-                        return Padding(
-                          padding: EdgeInsets.only(
-                            bottom: index < patients.length - 1
-                                ? AppSpacing.s8
-                                : 0,
-                          ),
-                          child: AppListTile(
-                            title: patient.name,
+                    options: widget.patients
+                        .map(
+                          (patient) => AppPickerOption<String>(
+                            value: patient.id,
+                            label: patient.name,
                             subtitle: patient.subtitle,
-                            selected: isSelected,
-                            enabled: !isSubmitting,
-                            leading: AppAvatar(
-                              name: patient.name,
-                              imageUrl: patient.imageUrl,
-                              tone: patient.avatarTone,
-                              size: AppAvatarSize.md,
-                            ),
-                            trailing: Icon(
-                              isSelected
-                                  ? Icons.check_circle_rounded
-                                  : Icons.circle_outlined,
-                              size: AppSpacing.iconMd,
-                              color: isSelected
-                                  ? colors.brandPrimary
-                                  : colors.inputBorder,
-                            ),
-                            onTap: () => onPatientSelected(patient.id),
                           ),
-                        );
-                      }),
-                    const SizedBox(height: AppSpacing.s20),
-                    SectionHeader(title: strings.physioSectionTitle),
-                    const SizedBox(height: AppSpacing.s8),
-                    ...List<Widget>.generate(physios.length, (index) {
-                      final physio = physios[index];
-                      final isSelected = physio.id == selectedPhysioId;
-                      return Padding(
-                        padding: EdgeInsets.only(
-                          bottom: index < physios.length - 1
-                              ? AppSpacing.s8
-                              : 0,
-                        ),
-                        child: AppListTile(
-                          title: physio.name,
-                          subtitle: physio.subtitle,
-                          selected: isSelected,
-                          enabled: !isSubmitting && physio.enabled,
-                          leading: AppAvatar(
-                            name: physio.name,
-                            imageUrl: physio.imageUrl,
-                            tone: physio.avatarTone,
-                            size: AppAvatarSize.md,
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        widget.onPatientSelected(value);
+                      }
+                    },
+                  ),
+                  const AppGap.s16(),
+                  AppSelectSheetField<String>(
+                    label: s.physioSectionTitle,
+                    isRequired: true,
+                    enabled: enabled,
+                    value: widget.selectedPhysioId,
+                    hintText: 'Select ${s.physioSectionTitle.toLowerCase()}',
+                    sheetTitle: 'Select ${s.physioSectionTitle.toLowerCase()}',
+                    searchHint:
+                        'Search ${s.physioSectionTitle.toLowerCase()}...',
+                    emptySearchMessage: 'No physiotherapists available',
+                    leadingIcon: Icon(
+                      Icons.medical_services_outlined,
+                      size: 18,
+                      color: colors.textSecondary,
+                    ),
+                    options: widget.physios
+                        .map(
+                          (physio) => AppPickerOption<String>(
+                            value: physio.id,
+                            label: physio.name,
+                            subtitle: physio.subtitle,
+                            enabled: physio.enabled,
                           ),
-                          trailing: Icon(
-                            isSelected
-                                ? Icons.radio_button_checked_rounded
-                                : Icons.radio_button_unchecked_rounded,
-                            size: AppSpacing.iconMd,
-                            color: isSelected
-                                ? colors.brandPrimary
-                                : colors.inputBorder,
-                          ),
-                          onTap: () => onPhysioSelected(physio.id),
-                        ),
-                      );
-                    }),
-                    const SizedBox(height: AppSpacing.s20),
-                    SectionHeader(
-                      title: strings.dateSectionTitle,
-                      trailing: DualDateText(
-                        bsDate: bsMonthYear,
-                        adDate: adMonthYear,
-                        layout: DualDateLayout.inline,
-                      ),
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        widget.onPhysioSelected(value);
+                      }
+                    },
+                  ),
+                ],
+              ),
+              const AppGap.s16(),
+              _BookingSectionCard(
+                icon: Icons.calendar_today_outlined,
+                title: '${s.dateSectionTitle} & ${s.timeSectionTitle}',
+                children: <Widget>[
+                  AppDateFieldShell(
+                    label: s.dateFieldLabel,
+                    isRequired: true,
+                    enabled: enabled,
+                    valueText: _formatDate(widget.selectedDate),
+                    secondaryText: widget.dateSecondaryText,
+                    hintText: s.dateFieldHint,
+                    leadingIcon: Icons.calendar_month_outlined,
+                    onTap: _pickDate,
+                  ),
+                  if (widget.kindOptions.isNotEmpty) ...<Widget>[
+                    const AppGap.s16(),
+                    AppDropdownField<String>(
+                      label: 'Appointment type',
+                      enabled: enabled && widget.onKindSelected != null,
+                      value: widget.selectedKind,
+                      options: widget.kindOptions,
+                      onChanged: (value) {
+                        if (value != null && widget.onKindSelected != null) {
+                          widget.onKindSelected!(value);
+                        }
+                      },
                     ),
                   ],
-                ),
+                  const AppGap.s16(),
+                  const AppDivider(),
+                  const AppGap.s16(),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.s8),
+                    child: Text(
+                      s.timeSectionTitle.toUpperCase(),
+                      style: (textTheme.labelSmall ?? const TextStyle())
+                          .copyWith(
+                            color: colors.textSubtle,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.7,
+                          ),
+                    ),
+                  ),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 180),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    child: widget.isLoadingSlots
+                        ? const KeyedSubtree(
+                            key: ValueKey<String>('loading'),
+                            child: _TimeSlotsSkeleton(),
+                          )
+                        : widget.errorMessage != null
+                        ? KeyedSubtree(
+                            key: const ValueKey<String>('error'),
+                            child: ErrorView(
+                              title: s.errorTitle,
+                              message: widget.errorMessage,
+                              retryLabel: s.errorRetryLabel,
+                              onRetry: widget.onRetry,
+                            ),
+                          )
+                        : widget.timeSlots.isEmpty
+                        ? KeyedSubtree(
+                            key: const ValueKey<String>('empty'),
+                            child: EmptyState(
+                              icon: Icons.schedule_outlined,
+                              title: s.emptySlotsTitle,
+                              message: s.emptySlotsMessage,
+                            ),
+                          )
+                        : KeyedSubtree(
+                            key: const ValueKey<String>('grid'),
+                            child: AppointmentTimeSlotGrid(
+                              slots: widget.timeSlots,
+                              selectedSlotId: widget.selectedSlotId,
+                              enabled: enabled,
+                              onSlotSelected: widget.onSlotSelected,
+                            ),
+                          ),
+                  ),
+                ],
               ),
-              if (days.isNotEmpty) ...<Widget>[
-                const SizedBox(height: AppSpacing.s12),
-                AppointmentsDayStrip(
-                  days: days,
-                  selectedDayId: selectedDayId,
-                  onDaySelected: onDaySelected,
-                ),
-              ],
-              const SizedBox(height: AppSpacing.s20),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pageMargin,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    SectionHeader(title: strings.timeSectionTitle),
-                    const SizedBox(height: AppSpacing.s12),
-                    if (isLoadingSlots)
-                      const _TimeSlotsSkeleton()
-                    else if (errorMessage != null)
-                      ErrorView(
-                        title: strings.errorTitle,
-                        message: errorMessage,
-                        retryLabel: strings.errorRetryLabel,
-                        onRetry: onRetry,
-                      )
-                    else if (timeSlots.isEmpty)
-                      EmptyState(
-                        icon: Icons.schedule_outlined,
-                        title: strings.emptySlotsTitle,
-                        message: strings.emptySlotsMessage,
-                      )
-                    else
-                      AppointmentTimeSlotGrid(
-                        slots: timeSlots,
-                        selectedSlotId: selectedSlotId,
-                        enabled: !isSubmitting,
-                        onSlotSelected: onSlotSelected,
-                      ),
-                  ],
-                ),
+              const AppGap.s16(),
+              _BookingSectionCard(
+                icon: Icons.repeat_rounded,
+                title: s.courseSectionTitle,
+                children: <Widget>[
+                  AppDropdownField<String>(
+                    label: s.coursePatternLabel,
+                    enabled: enabled && widget.onCoursePatternSelected != null,
+                    value: widget.selectedCoursePattern,
+                    options: courseOptions,
+                    onChanged: (value) {
+                      if (value != null &&
+                          widget.onCoursePatternSelected != null) {
+                        widget.onCoursePatternSelected!(value);
+                      }
+                    },
+                  ),
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOutCubic,
+                    child: _isSeries
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: AppSpacing.s16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                AppTextField(
+                                  controller: _countController,
+                                  label: s.courseCountLabel,
+                                  helperText: s.courseCountHelper,
+                                  isRequired: true,
+                                  enabled: enabled,
+                                  keyboardType: TextInputType.number,
+                                  inputFormatters: <TextInputFormatter>[
+                                    FilteringTextInputFormatter.digitsOnly,
+                                    LengthLimitingTextInputFormatter(2),
+                                  ],
+                                  onChanged: (value) {
+                                    final parsed = int.tryParse(value.trim());
+                                    if (parsed != null &&
+                                        widget.onCourseCountChanged != null) {
+                                      widget.onCourseCountChanged!(parsed);
+                                    }
+                                    setState(() {});
+                                  },
+                                ),
+                                if (widget.selectedCoursePattern ==
+                                    'weekdays') ...<Widget>[
+                                  const AppGap.s16(),
+                                  Text(
+                                    s.courseWeekdaysLabelTitle.toUpperCase(),
+                                    style:
+                                        (textTheme.labelSmall ??
+                                                const TextStyle())
+                                            .copyWith(
+                                              color: colors.textSubtle,
+                                              fontWeight: FontWeight.w600,
+                                              letterSpacing: 0.7,
+                                            ),
+                                  ),
+                                  const AppGap.s8(),
+                                  Wrap(
+                                    spacing: AppSpacing.s8,
+                                    runSpacing: AppSpacing.s8,
+                                    children: _weekdayOptions.map((day) {
+                                      final selected = widget
+                                          .selectedCourseWeekdays
+                                          .contains(day.index);
+                                      return FilterChip(
+                                        label: Text(day.label),
+                                        selected: selected,
+                                        showCheckmark: false,
+                                        selectedColor: colors.brandSelectedTint,
+                                        backgroundColor: colors.surface,
+                                        side: BorderSide(
+                                          color: selected
+                                              ? colors.brandPrimary
+                                              : colors.border,
+                                        ),
+                                        labelStyle:
+                                            (textTheme.bodySmall ??
+                                                    const TextStyle())
+                                                .copyWith(
+                                                  color: selected
+                                                      ? colors.brandPrimary
+                                                      : colors.textSecondary,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                        onSelected: enabled
+                                            ? (_) => _toggleWeekday(day.index)
+                                            : null,
+                                      );
+                                    }).toList(),
+                                  ),
+                                  if (widget
+                                      .selectedCourseWeekdays
+                                      .isEmpty) ...<Widget>[
+                                    const AppGap.s4(),
+                                    Text(
+                                      'Select at least one day.',
+                                      style:
+                                          (textTheme.bodySmall ??
+                                                  const TextStyle())
+                                              .copyWith(
+                                                color: colors.danger.text,
+                                              ),
+                                    ),
+                                  ],
+                                ],
+                              ],
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+              const AppGap.s16(),
+              _BookingSectionCard(
+                icon: Icons.notes_rounded,
+                title: s.noteLabel,
+                children: <Widget>[
+                  AppMultilineField(
+                    controller: widget.noteController,
+                    hintText: s.noteHint,
+                    enabled: enabled,
+                    maxLength: 255,
+                    minLines: 2,
+                    maxLines: 4,
+                    onChanged: widget.onNoteChanged,
+                  ),
+                ],
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BookingSectionCard extends StatelessWidget {
+  const _BookingSectionCard({
+    required this.icon,
+    required this.title,
+    required this.children,
+  });
+
+  final IconData icon;
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final textTheme = Theme.of(context).textTheme;
+
+    return AppCard(
+      padding: EdgeInsets.zero,
+      header: Row(
+        children: <Widget>[
+          Icon(icon, size: 16, color: colors.textSecondary),
+          const SizedBox(width: AppSpacing.s8),
+          Expanded(
+            child: Text(
+              title.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: (textTheme.labelMedium ?? const TextStyle()).copyWith(
+                color: colors.textSecondary,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.6,
+              ),
+            ),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.s16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: children,
         ),
       ),
     );
