@@ -4,7 +4,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../core/utils/utils.dart';
 import '../../../core/widgets/widgets.dart';
-import '../widgets/auth_brand_header.dart';
+import '../widgets/auth_page_shell.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({
@@ -97,216 +97,141 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
-    final screen = context.screenSize;
     final hasError =
         widget.errorMessage != null && widget.errorMessage!.isNotEmpty;
-    final cardPadding = screen.isCompact ? AppSpacing.s16 : AppSpacing.s24;
 
-    return AppScaffold(
-      usePagePadding: false,
+    return AuthPageShell(
+      clinicName: widget.clinicName,
+      monogram: widget.monogram,
+      tagline: widget.tagline,
+      brandLogo: widget.brandLogo,
       banner: widget.banner,
-      resizeToAvoidBottomInset: true,
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final verticalGap = screen.adaptiveSpacing(AppSpacing.s24);
-          return SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.pageMargin,
-              vertical: AppSpacing.s24,
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: (constraints.maxHeight - AppSpacing.s24 * 2).clamp(
-                  0.0,
-                  double.infinity,
+      footerNote: widget.footerNote,
+      child: AutofillGroup(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                widget.heading,
+                style: (textTheme.headlineMedium ?? const TextStyle()).copyWith(
+                  color: colors.textPrimary,
+                  letterSpacing: -0.4,
                 ),
               ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      AuthBrandHeader(
-                        clinicName: widget.clinicName,
-                        monogram: widget.monogram,
-                        tagline: widget.tagline,
-                        logo: widget.brandLogo,
+              const SizedBox(height: AppSpacing.s4),
+              Text(
+                widget.subheading,
+                style: (textTheme.bodyMedium ?? const TextStyle()).copyWith(
+                  color: colors.textSecondary,
+                ),
+              ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                child: hasError
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.s16),
+                        child: AppBanner(
+                          title: widget.errorMessage!,
+                          tone: StatusTone.danger,
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+              const SizedBox(height: AppSpacing.s20),
+              AppTextField(
+                controller: _emailController,
+                label: widget.emailLabel,
+                hintText: widget.emailHint,
+                helperText: widget.emailHelperText,
+                enabled: !widget.isSubmitting,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autofillHints: const <String>[AutofillHints.email],
+                inputFormatters: [AppInputFormatters.noLeadingSpace()],
+                prefixIcon: const Icon(
+                  Icons.mail_outline_rounded,
+                  size: AppSpacing.iconMd,
+                ),
+                validator: (value) =>
+                    Validators.compose(value, <String? Function(String?)>[
+                      (v) => Validators.required(
+                        v,
+                        message: widget.emailRequiredError,
                       ),
-                      SizedBox(height: verticalGap),
-                      AppCard(
-                        padding: EdgeInsets.all(cardPadding),
-                        child: AutofillGroup(
-                          child: Form(
-                            key: _formKey,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                Text(
-                                  widget.heading,
-                                  style:
-                                      (textTheme.headlineMedium ??
-                                              const TextStyle())
-                                          .copyWith(color: colors.textPrimary),
-                                ),
-                                const SizedBox(height: AppSpacing.s4),
-                                Text(
-                                  widget.subheading,
-                                  style:
-                                      (textTheme.bodyMedium ??
-                                              const TextStyle())
-                                          .copyWith(
-                                            color: colors.textSecondary,
-                                          ),
-                                ),
-                                if (hasError) ...<Widget>[
-                                  const SizedBox(height: AppSpacing.s16),
-                                  AppBanner(
-                                    title: widget.errorMessage!,
-                                    tone: StatusTone.danger,
-                                  ),
-                                ],
-                                const SizedBox(height: AppSpacing.s20),
-                                AppTextField(
-                                  controller: _emailController,
-                                  label: widget.emailLabel,
-                                  hintText: widget.emailHint,
-                                  helperText: widget.emailHelperText,
-                                  enabled: !widget.isSubmitting,
-                                  keyboardType: TextInputType.emailAddress,
-                                  textInputAction: TextInputAction.next,
-                                  autofillHints: const <String>[
-                                    AutofillHints.email,
-                                  ],
-                                  inputFormatters: [
-                                    AppInputFormatters.noLeadingSpace(),
-                                  ],
-                                  prefixIcon: const Icon(
-                                    Icons.mail_outline_rounded,
-                                    size: AppSpacing.iconMd,
-                                  ),
-                                  validator: (value) => Validators.compose(
-                                    value,
-                                    <String? Function(String?)>[
-                                      (v) => Validators.required(
-                                        v,
-                                        message: widget.emailRequiredError,
-                                      ),
-                                      (v) => Validators.email(
-                                        v,
-                                        allowEmpty: false,
-                                        message: widget.emailInvalidError,
-                                      ),
-                                    ],
-                                  ),
-                                  onSubmitted: (_) =>
-                                      _passwordFocusNode.requestFocus(),
-                                ),
-                                const SizedBox(height: AppSpacing.s16),
-                                AppPasswordField(
-                                  controller: _passwordController,
-                                  focusNode: _passwordFocusNode,
-                                  label: widget.passwordLabel,
-                                  hintText: widget.passwordHint,
-                                  showPasswordTooltip:
-                                      widget.showPasswordTooltip,
-                                  hidePasswordTooltip:
-                                      widget.hidePasswordTooltip,
-                                  enabled: !widget.isSubmitting,
-                                  textInputAction: TextInputAction.done,
-                                  prefixIcon: const Icon(
-                                    Icons.lock_outline_rounded,
-                                    size: AppSpacing.iconMd,
-                                  ),
-                                  validator: (value) => Validators.required(
-                                    value,
-                                    message: widget.passwordRequiredError,
-                                  ),
-                                  onSubmitted: (_) => _handleSubmit(),
-                                ),
-                                if (widget.forgotPasswordLabel.isNotEmpty)
-                                  Align(
-                                    alignment: Alignment.centerRight,
-                                    child: TextButton(
-                                      onPressed: widget.isSubmitting
-                                          ? null
-                                          : () =>
-                                                widget.onForgotPassword?.call(),
-                                      style: TextButton.styleFrom(
-                                        foregroundColor: colors.brandPrimary,
-                                        minimumSize: const Size(
-                                          AppSpacing.minTouchTarget,
-                                          AppSpacing.minTouchTarget,
-                                        ),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: AppSpacing.s4,
-                                        ),
-                                        tapTargetSize:
-                                            MaterialTapTargetSize.padded,
-                                      ),
-                                      child: Text(
-                                        widget.forgotPasswordLabel,
-                                        style:
-                                            (textTheme.labelLarge ??
-                                                    const TextStyle())
-                                                .copyWith(
-                                                  color: widget.isSubmitting
-                                                      ? colors.textSubtle
-                                                      : colors.brandPrimary,
-                                                ),
-                                      ),
-                                    ),
-                                  ),
-                                const SizedBox(height: AppSpacing.s12),
-                                AppButton(
-                                  label: widget.submitLabel,
-                                  variant: AppButtonVariant.primary,
-                                  trailingIcon: Icons.arrow_forward_rounded,
-                                  isFullWidth: true,
-                                  isLoading: widget.isSubmitting,
-                                  onPressed: widget.isSubmitting
-                                      ? null
-                                      : _handleSubmit,
-                                ),
-                              ],
-                            ),
+                      (v) => Validators.email(
+                        v,
+                        allowEmpty: false,
+                        message: widget.emailInvalidError,
+                      ),
+                    ]),
+                onSubmitted: (_) => _passwordFocusNode.requestFocus(),
+              ),
+              const SizedBox(height: AppSpacing.s16),
+              AppPasswordField(
+                controller: _passwordController,
+                focusNode: _passwordFocusNode,
+                label: widget.passwordLabel,
+                hintText: widget.passwordHint,
+                showPasswordTooltip: widget.showPasswordTooltip,
+                hidePasswordTooltip: widget.hidePasswordTooltip,
+                enabled: !widget.isSubmitting,
+                textInputAction: TextInputAction.done,
+                prefixIcon: const Icon(
+                  Icons.lock_outline_rounded,
+                  size: AppSpacing.iconMd,
+                ),
+                validator: (value) => Validators.required(
+                  value,
+                  message: widget.passwordRequiredError,
+                ),
+                onSubmitted: (_) => _handleSubmit(),
+              ),
+              if (widget.forgotPasswordLabel.isNotEmpty)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: widget.isSubmitting
+                        ? null
+                        : () => widget.onForgotPassword?.call(),
+                    style: TextButton.styleFrom(
+                      foregroundColor: colors.brandPrimary,
+                      minimumSize: const Size(
+                        AppSpacing.minTouchTarget,
+                        AppSpacing.minTouchTarget,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.s4,
+                      ),
+                      tapTargetSize: MaterialTapTargetSize.padded,
+                    ),
+                    child: Text(
+                      widget.forgotPasswordLabel,
+                      style: (textTheme.labelLarge ?? const TextStyle())
+                          .copyWith(
+                            color: widget.isSubmitting
+                                ? colors.textSubtle
+                                : colors.brandPrimary,
+                            fontWeight: FontWeight.w600,
                           ),
-                        ),
-                      ),
-                      if (widget.footerNote != null &&
-                          widget.footerNote!.isNotEmpty) ...<Widget>[
-                        const SizedBox(height: AppSpacing.s16),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            Icon(
-                              Icons.shield_outlined,
-                              size: AppSpacing.iconSm,
-                              color: colors.textSubtle,
-                            ),
-                            const SizedBox(width: AppSpacing.s8),
-                            Flexible(
-                              child: Text(
-                                widget.footerNote!,
-                                textAlign: TextAlign.center,
-                                style:
-                                    (textTheme.bodySmall ?? const TextStyle())
-                                        .copyWith(color: colors.textSubtle),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
+                    ),
                   ),
                 ),
+              const SizedBox(height: AppSpacing.s12),
+              AppButton(
+                label: widget.submitLabel,
+                variant: AppButtonVariant.primary,
+                trailingIcon: Icons.arrow_forward_rounded,
+                isFullWidth: true,
+                isLoading: widget.isSubmitting,
+                onPressed: widget.isSubmitting ? null : _handleSubmit,
               ),
-            ),
-          );
-        },
+            ],
+          ),
+        ),
       ),
     );
   }
