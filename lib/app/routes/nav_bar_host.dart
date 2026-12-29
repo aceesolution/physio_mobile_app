@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import '../../core/network/api_client.dart';
 import '../../core/services/token_storage.dart';
 import '../../core/widgets/widgets.dart';
-import '../../features/appointments/data/appointments_view_models.dart';
 import '../../features/appointments/data/book_slot_models.dart';
-import '../../features/appointments/pages/appointments_page.dart';
+import '../../features/appointments/widgets/appointments_tab.dart';
+import '../../features/classes/data/class_session_model.dart';
+import '../../features/classes/data/classes_api_service.dart';
 import '../../features/classes/pages/classes_page.dart';
 import '../../features/conditions/pages/conditions_page.dart';
 import '../../features/dashboard/widgets/dashboard_host.dart';
@@ -22,7 +23,6 @@ import '../../features/today/widgets/today_tab.dart';
 import '../../features/waitlist/data/waitlist_api_service.dart';
 import '../../features/waitlist/data/waitlist_model.dart';
 import '../../features/waitlist/pages/waitlist_page.dart';
-import '../theme/theme.dart';
 import 'auth_gate.dart';
 import 'nav_bar_preview_data.dart';
 import 'quick_action_preview_flows.dart';
@@ -40,20 +40,6 @@ class NavBarHost extends StatefulWidget {
 
 class _NavBarHostState extends State<NavBarHost> {
   int _currentIndex = 0;
-  String _selectedDayId = '2026-11-06';
-  String _selectedPhysioId = 'all';
-  String _selectedAppointmentFilterId = 'all';
-
-  List<AppointmentListItem> get _filteredAppointments {
-    return NavBarPreviewData.appointments.where((item) {
-      return switch (_selectedAppointmentFilterId) {
-        'booked' => item.statusTone == StatusTone.neutral,
-        'checked_in' => item.statusTone == StatusTone.success,
-        'in_session' => item.statusTone == StatusTone.info,
-        _ => true,
-      };
-    }).toList();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -82,32 +68,7 @@ class _NavBarHostState extends State<NavBarHost> {
           );
         },
       ),
-      AppointmentsPage(
-        strings: NavBarPreviewData.appointmentsStrings,
-        branchName: 'Kathmandu Central',
-        userName: 'Sita Rai',
-        hasUnreadNotifications: true,
-        onProfileTap: () => _openProfile(context),
-        bsMonthYear: 'कार्तिक २०८३',
-        adMonthYear: 'Nov 2026',
-        days: NavBarPreviewData.appointmentDays,
-        selectedDayId: _selectedDayId,
-        onDaySelected: (id) => setState(() => _selectedDayId = id),
-        physioOptions: NavBarPreviewData.physioOptions,
-        selectedPhysioId: _selectedPhysioId,
-        onPhysioChanged: (id) =>
-            setState(() => _selectedPhysioId = id ?? 'all'),
-        filterOptions: NavBarPreviewData.appointmentFilters,
-        selectedFilterId: _selectedAppointmentFilterId,
-        onFilterChanged: (id) =>
-            setState(() => _selectedAppointmentFilterId = id),
-        appointments: _filteredAppointments,
-        onEmptyAction: () => setState(() {
-          _selectedAppointmentFilterId = 'all';
-          _selectedPhysioId = 'all';
-        }),
-        onRefresh: () async {},
-      ),
+      AppointmentsTab(onProfileTap: () => _openProfile(context)),
       MorePage(
         strings: NavBarPreviewData.moreStrings,
         branchName: 'Kathmandu Central',
@@ -225,6 +186,11 @@ class _NavBarHostState extends State<NavBarHost> {
       prefetchedWaitlist = WaitlistApiService().fetchWaitlist();
       prefetchedWaitlist.ignore();
     }
+    Future<ClassesResponseModel>? prefetchedClasses;
+    if (selectedId == 'classes') {
+      prefetchedClasses = ClassesApiService().fetchClasses();
+      prefetchedClasses.ignore();
+    }
     // Wait for the blurred sheet's exit transition to finish before pushing
     // so the new route never collides with the closing scrim.
     await Future<void>.delayed(const Duration(milliseconds: 230));
@@ -253,7 +219,9 @@ class _NavBarHostState extends State<NavBarHost> {
         );
       case 'classes':
         await Navigator.of(context).push<void>(
-          MaterialPageRoute<void>(builder: (_) => const ClassesPage()),
+          MaterialPageRoute<void>(
+            builder: (_) => ClassesPage(initialLoadFuture: prefetchedClasses),
+          ),
         );
       default:
         final selected = NavBarPreviewData.quickActions.firstWhere(
