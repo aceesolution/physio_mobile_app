@@ -217,138 +217,208 @@ class DashboardPage extends StatelessWidget {
             AppSpacing.pageMargin,
             AppSpacing.s24,
           ),
-          child: isLoading
-              ? const DashboardLoadingSkeleton()
-              : (errorMessage != null && !_hasKpis)
-              ? ErrorView(
-                  title: errorTitle,
-                  message: errorMessage,
-                  retryLabel: errorRetryLabel,
-                  onRetry: onRetry,
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    if (_hasHeader) ...<Widget>[
-                      _DashboardGreetingHeader(
-                        greetingText: greetingText,
-                        headlineText: headlineText,
-                        bsDateText: bsDateText,
-                        viewWebsiteLabel: viewWebsiteLabel,
-                        onViewWebsiteTap: onViewWebsiteTap,
-                      ),
-                      const SizedBox(height: AppSpacing.s16),
-                    ],
-                    if (alertText != null && alertText!.isNotEmpty) ...<Widget>[
-                      _TappableAlertBanner(
-                        title: alertText!,
-                        tone: alertTone,
-                        onTap: onAlertTap,
-                      ),
-                      const SizedBox(height: AppSpacing.s16),
-                    ],
-                    if (_hasKpis) ...<Widget>[
-                      DashboardKpiGrid(
-                        appointmentsTitle: kpiAppointmentsTitle,
-                        newPatientsTitle: kpiNewPatientsTitle,
-                        collectedTitle: kpiCollectedTitle,
-                        duesTitle: kpiDuesTitle,
-                        currencySymbol: currencySymbol,
-                        appointmentsValue: appointmentsValue ?? '0',
-                        appointmentsSubtext: appointmentsSubtext ?? '',
-                        newPatientsValue: newPatientsValue ?? '0',
-                        newPatientsSubtext: newPatientsSubtext,
-                        collectedAmount: collectedAmount ?? 0,
-                        collectedSubtext: collectedSubtext ?? '',
-                        duesAmount: duesAmount ?? 0,
-                        duesSubtext: duesSubtext ?? '',
-                        onAppointmentsTap: onAppointmentsKpiTap,
-                        onNewPatientsTap: onNewPatientsKpiTap,
-                        onCollectedTap: onCollectedKpiTap,
-                        onDuesTap: onDuesKpiTap,
-                      ),
-                      const SizedBox(height: AppSpacing.s16),
-                    ],
-                    AppCard(
-                      header: SectionHeader(
-                        title: comingUpTitle,
-                        actionLabel: onOpenTodayTap != null
-                            ? openTodayLabel
-                            : null,
-                        onAction: onOpenTodayTap,
-                      ),
-                      child: upcomingItems.isEmpty
-                          ? EmptyState(
-                              icon: Icons.event_available_outlined,
-                              title: upcomingEmptyTitle,
-                              message: upcomingEmptyMessage,
-                            )
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              mainAxisSize: MainAxisSize.min,
-                              children: List<Widget>.generate(
-                                upcomingItems.length,
-                                (index) => Padding(
-                                  padding: EdgeInsets.only(
-                                    bottom: index < upcomingItems.length - 1
-                                        ? AppSpacing.s12
-                                        : 0,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 240),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            child: isLoading
+                ? const KeyedSubtree(
+                    key: ValueKey<String>('loading'),
+                    child: DashboardLoadingSkeleton(),
+                  )
+                : (errorMessage != null && !_hasKpis)
+                ? KeyedSubtree(
+                    key: const ValueKey<String>('error'),
+                    child: ErrorView(
+                      title: errorTitle,
+                      message: errorMessage,
+                      retryLabel: errorRetryLabel,
+                      onRetry: onRetry,
+                    ),
+                  )
+                : Column(
+                    key: const ValueKey<String>('content'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      if (_hasHeader) ...<Widget>[
+                        _DashboardGreetingHeader(
+                          greetingText: greetingText,
+                          headlineText: headlineText,
+                          bsDateText: bsDateText,
+                          viewWebsiteLabel: viewWebsiteLabel,
+                          onViewWebsiteTap: onViewWebsiteTap,
+                        ),
+                        const SizedBox(height: AppSpacing.s16),
+                      ],
+                      if (alertText != null &&
+                          alertText!.isNotEmpty) ...<Widget>[
+                        _TappableAlertBanner(
+                          title: alertText!,
+                          tone: alertTone,
+                          onTap: onAlertTap,
+                        ),
+                        const SizedBox(height: AppSpacing.s16),
+                      ],
+                      if (_hasKpis) ...<Widget>[
+                        DashboardKpiGrid(
+                          appointmentsTitle: kpiAppointmentsTitle,
+                          newPatientsTitle: kpiNewPatientsTitle,
+                          collectedTitle: kpiCollectedTitle,
+                          duesTitle: kpiDuesTitle,
+                          currencySymbol: currencySymbol,
+                          appointmentsValue: appointmentsValue ?? '0',
+                          appointmentsSubtext: appointmentsSubtext ?? '',
+                          newPatientsValue: newPatientsValue ?? '0',
+                          newPatientsSubtext: newPatientsSubtext,
+                          collectedAmount: collectedAmount ?? 0,
+                          collectedSubtext: collectedSubtext ?? '',
+                          duesAmount: duesAmount ?? 0,
+                          duesSubtext: duesSubtext ?? '',
+                          onAppointmentsTap: onAppointmentsKpiTap,
+                          onNewPatientsTap: onNewPatientsKpiTap,
+                          onCollectedTap: onCollectedKpiTap,
+                          onDuesTap: onDuesKpiTap,
+                        ),
+                        const SizedBox(height: AppSpacing.s16),
+                      ],
+                      AppCard(
+                        header: SectionHeader(
+                          title: comingUpTitle,
+                          actionLabel: onOpenTodayTap != null
+                              ? openTodayLabel
+                              : null,
+                          onAction: onOpenTodayTap,
+                        ),
+                        child: upcomingItems.isEmpty
+                            ? Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: AppSpacing.s12,
+                                ),
+                                child: Row(
+                                  children: <Widget>[
+                                    Container(
+                                      width: 40,
+                                      height: 40,
+                                      decoration: BoxDecoration(
+                                        color: colors.canvas,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: colors.border,
+                                        ),
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: Icon(
+                                        Icons.event_available_outlined,
+                                        size: 20,
+                                        color: colors.textSubtle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: AppSpacing.s12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: <Widget>[
+                                          Text(
+                                            upcomingEmptyTitle,
+                                            style:
+                                                (Theme.of(context)
+                                                            .textTheme
+                                                            .titleSmall ??
+                                                        const TextStyle())
+                                                    .copyWith(
+                                                      color: colors.textPrimary,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            upcomingEmptyMessage,
+                                            style:
+                                                (Theme.of(
+                                                          context,
+                                                        ).textTheme.bodySmall ??
+                                                        const TextStyle())
+                                                    .copyWith(
+                                                      color:
+                                                          colors.textSecondary,
+                                                    ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                mainAxisSize: MainAxisSize.min,
+                                children: List<Widget>.generate(
+                                  upcomingItems.length,
+                                  (index) => Padding(
+                                    padding: EdgeInsets.only(
+                                      bottom: index < upcomingItems.length - 1
+                                          ? AppSpacing.s12
+                                          : 0,
+                                    ),
+                                    child: upcomingItems[index],
                                   ),
-                                  child: upcomingItems[index],
                                 ),
                               ),
-                            ),
-                    ),
-                    if (_hasSetup) ...<Widget>[
-                      const SizedBox(height: AppSpacing.s16),
-                      DashboardSetupCard(
-                        title: setupTitle,
-                        completedSteps: setupCompletedSteps!,
-                        totalSteps: setupTotalSteps!,
-                        nextStepLabel: setupNextStepLabel,
-                        ctaLabel: setupCtaLabel,
-                        onContinue: onContinueSetupTap!,
                       ),
+                      if (_hasSetup) ...<Widget>[
+                        const SizedBox(height: AppSpacing.s16),
+                        DashboardSetupCard(
+                          title: setupTitle,
+                          completedSteps: setupCompletedSteps!,
+                          totalSteps: setupTotalSteps!,
+                          nextStepLabel: setupNextStepLabel,
+                          ctaLabel: setupCtaLabel,
+                          onContinue: onContinueSetupTap!,
+                        ),
+                      ],
+                      if (_hasMonth) ...<Widget>[
+                        const SizedBox(height: AppSpacing.s16),
+                        DashboardMonthCard(
+                          title: monthTitle!,
+                          subtitle: monthSubtitle,
+                          collectedLabel: monthCollectedLabel,
+                          collectedAmount: monthCollectedAmount ?? 0,
+                          visitsLabel: monthVisitsLabel,
+                          visitsValue: monthVisitsValue ?? '0',
+                          newPatientsLabel: monthNewPatientsLabel,
+                          newPatientsValue: monthNewPatientsValue ?? '0',
+                          currencySymbol: currencySymbol,
+                          topConditionsTitle: topConditionsTitle,
+                          topConditionsEmptyText: topConditionsEmptyText,
+                          topConditions: topConditions,
+                          topReferrersTitle: topReferrersTitle,
+                          topReferrersEmptyText: topReferrersEmptyText,
+                          topReferrers: topReferrers,
+                          visitsPerPhysioTitle: visitsPerPhysioTitle,
+                          visitsPerPhysioEmptyText: visitsPerPhysioEmptyText,
+                          visitsPerPhysio: visitsPerPhysio,
+                        ),
+                      ],
+                      if (myWorkRows.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: AppSpacing.s16),
+                        DashboardSummaryCard(
+                          title: myWorkTitle,
+                          rows: myWorkRows,
+                        ),
+                      ],
+                      if (billingRows.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: AppSpacing.s16),
+                        DashboardSummaryCard(
+                          title: billingTitle,
+                          rows: billingRows,
+                        ),
+                      ],
                     ],
-                    if (_hasMonth) ...<Widget>[
-                      const SizedBox(height: AppSpacing.s16),
-                      DashboardMonthCard(
-                        title: monthTitle!,
-                        subtitle: monthSubtitle,
-                        collectedLabel: monthCollectedLabel,
-                        collectedAmount: monthCollectedAmount ?? 0,
-                        visitsLabel: monthVisitsLabel,
-                        visitsValue: monthVisitsValue ?? '0',
-                        newPatientsLabel: monthNewPatientsLabel,
-                        newPatientsValue: monthNewPatientsValue ?? '0',
-                        currencySymbol: currencySymbol,
-                        topConditionsTitle: topConditionsTitle,
-                        topConditionsEmptyText: topConditionsEmptyText,
-                        topConditions: topConditions,
-                        topReferrersTitle: topReferrersTitle,
-                        topReferrersEmptyText: topReferrersEmptyText,
-                        topReferrers: topReferrers,
-                        visitsPerPhysioTitle: visitsPerPhysioTitle,
-                        visitsPerPhysioEmptyText: visitsPerPhysioEmptyText,
-                        visitsPerPhysio: visitsPerPhysio,
-                      ),
-                    ],
-                    if (myWorkRows.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: AppSpacing.s16),
-                      DashboardSummaryCard(
-                        title: myWorkTitle,
-                        rows: myWorkRows,
-                      ),
-                    ],
-                    if (billingRows.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: AppSpacing.s16),
-                      DashboardSummaryCard(
-                        title: billingTitle,
-                        rows: billingRows,
-                      ),
-                    ],
-                  ],
-                ),
+                  ),
+          ),
         ),
       ),
     );
