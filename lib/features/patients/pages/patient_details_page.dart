@@ -94,75 +94,87 @@ class PatientDetailsPage extends StatelessWidget {
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final scrollableTabs = screenWidth < 380 || textScale > 1.15;
 
-    final body = isLoading
-        ? const _DetailsSkeleton()
-        : (errorMessage != null || profile == null)
-        ? ErrorView(
-            title: strings.errorTitle,
-            message: errorMessage,
-            retryLabel: strings.errorRetryLabel,
-            onRetry: onRetry,
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.pageMargin,
-                  AppSpacing.s16,
-                  AppSpacing.pageMargin,
-                  AppSpacing.s12,
-                ),
-                child: PatientDetailsHeader(
-                  profile: profile!,
-                  callLabel: strings.callLabel,
-                  onCall: onCall,
-                ),
+    final body = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      child: isLoading
+          ? const KeyedSubtree(
+              key: ValueKey<String>('loading'),
+              child: _DetailsSkeleton(),
+            )
+          : (errorMessage != null || profile == null)
+          ? KeyedSubtree(
+              key: const ValueKey<String>('error'),
+              child: ErrorView(
+                title: strings.errorTitle,
+                message: errorMessage,
+                retryLabel: strings.errorRetryLabel,
+                onRetry: onRetry,
               ),
-              AppTabBar(
-                isScrollable: scrollableTabs,
-                items: <AppTabItem>[
-                  AppTabItem(label: strings.tabOverview),
-                  AppTabItem(label: strings.tabSessions),
-                  AppTabItem(label: strings.tabAssessments),
-                  AppTabItem(label: strings.tabBilling),
-                ],
-              ),
-              Expanded(
-                child: TabBarView(
-                  children: <Widget>[
-                    overviewTab ??
-                        _OverviewTab(
-                          strings: strings,
-                          rehabPlan: rehabPlan,
-                          todayVisit: todayVisit,
-                          onRehabPlanTap: onRehabPlanTap,
-                          onVisitSecondaryAction: onVisitSecondaryAction,
-                          onVisitPrimaryAction: onVisitPrimaryAction,
-                        ),
-                    sessionsTab ??
-                        _EmptyTabPlaceholder(
-                          icon: Icons.history_rounded,
-                          title: strings.emptyTabTitle,
-                          message: strings.emptyTabMessage,
-                        ),
-                    assessmentsTab ??
-                        _EmptyTabPlaceholder(
-                          icon: Icons.assignment_outlined,
-                          title: strings.emptyTabTitle,
-                          message: strings.emptyTabMessage,
-                        ),
-                    billingTab ??
-                        _EmptyTabPlaceholder(
-                          icon: Icons.receipt_long_outlined,
-                          title: strings.emptyTabTitle,
-                          message: strings.emptyTabMessage,
-                        ),
+            )
+          : Column(
+              key: const ValueKey<String>('content'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.pageMargin,
+                    AppSpacing.s16,
+                    AppSpacing.pageMargin,
+                    AppSpacing.s12,
+                  ),
+                  child: PatientDetailsHeader(
+                    profile: profile!,
+                    callLabel: strings.callLabel,
+                    onCall: onCall,
+                  ),
+                ),
+                AppTabBar(
+                  isScrollable: scrollableTabs,
+                  items: <AppTabItem>[
+                    AppTabItem(label: strings.tabOverview),
+                    AppTabItem(label: strings.tabSessions),
+                    AppTabItem(label: strings.tabAssessments),
+                    AppTabItem(label: strings.tabBilling),
                   ],
                 ),
-              ),
-            ],
-          );
+                Expanded(
+                  child: TabBarView(
+                    children: <Widget>[
+                      overviewTab ??
+                          _OverviewTab(
+                            strings: strings,
+                            rehabPlan: rehabPlan,
+                            todayVisit: todayVisit,
+                            onRehabPlanTap: onRehabPlanTap,
+                            onVisitSecondaryAction: onVisitSecondaryAction,
+                            onVisitPrimaryAction: onVisitPrimaryAction,
+                          ),
+                      sessionsTab ??
+                          _EmptyTabPlaceholder(
+                            icon: Icons.history_rounded,
+                            title: strings.emptyTabTitle,
+                            message: strings.emptyTabMessage,
+                          ),
+                      assessmentsTab ??
+                          _EmptyTabPlaceholder(
+                            icon: Icons.assignment_outlined,
+                            title: strings.emptyTabTitle,
+                            message: strings.emptyTabMessage,
+                          ),
+                      billingTab ??
+                          _EmptyTabPlaceholder(
+                            icon: Icons.receipt_long_outlined,
+                            title: strings.emptyTabTitle,
+                            message: strings.emptyTabMessage,
+                          ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+    );
 
     return DefaultTabController(
       length: 4,
