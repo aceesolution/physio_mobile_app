@@ -32,6 +32,8 @@ class MorePage extends StatelessWidget {
     this.onNotificationsTap,
     this.onProfileTap,
     this.onItemTap,
+    this.logoutLabel = 'Log out',
+    this.onLogout,
     this.onRetry,
     this.onEmptyAction,
     super.key,
@@ -82,6 +84,12 @@ class MorePage extends StatelessWidget {
   /// Called when a menu row is tapped.
   final ValueChanged<MoreMenuItem>? onItemTap;
 
+  /// Label displayed on the standalone logout card at the bottom of the page.
+  final String logoutLabel;
+
+  /// Called when the user taps the standalone logout card.
+  final VoidCallback? onLogout;
+
   /// Retry callback passed to [ErrorView].
   final VoidCallback? onRetry;
 
@@ -124,37 +132,120 @@ class MorePage extends StatelessWidget {
             children: <Widget>[
               SectionHeader(title: strings.pageTitle),
               const SizedBox(height: AppSpacing.s16),
-              if (isLoading)
-                const MoreLoadingSkeleton()
-              else if (errorMessage != null)
-                ErrorView(
-                  title: strings.errorTitle,
-                  message: errorMessage,
-                  retryLabel: strings.errorRetryLabel,
-                  onRetry: onRetry,
-                )
-              else if (visibleGroups.isEmpty)
-                EmptyState(
-                  icon: Icons.grid_view_outlined,
-                  title: strings.emptyTitle,
-                  message: strings.emptyMessage,
-                  actionLabel: strings.emptyActionLabel,
-                  onAction: onEmptyAction,
-                )
-              else
-                ...List<Widget>.generate(visibleGroups.length, (index) {
-                  return Padding(
-                    padding: EdgeInsets.only(
-                      bottom: index < visibleGroups.length - 1
-                          ? AppSpacing.s20
-                          : 0,
-                    ),
-                    child: MoreMenuGroupCard(
-                      group: visibleGroups[index],
-                      onItemTap: onItemTap,
-                    ),
-                  );
-                }),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                child: isLoading
+                    ? const KeyedSubtree(
+                        key: ValueKey<String>('loading'),
+                        child: MoreLoadingSkeleton(),
+                      )
+                    : errorMessage != null
+                    ? KeyedSubtree(
+                        key: const ValueKey<String>('error'),
+                        child: ErrorView(
+                          title: strings.errorTitle,
+                          message: errorMessage,
+                          retryLabel: strings.errorRetryLabel,
+                          onRetry: onRetry,
+                        ),
+                      )
+                    : visibleGroups.isEmpty
+                    ? KeyedSubtree(
+                        key: const ValueKey<String>('empty'),
+                        child: EmptyState(
+                          icon: Icons.grid_view_outlined,
+                          title: strings.emptyTitle,
+                          message: strings.emptyMessage,
+                          actionLabel: strings.emptyActionLabel,
+                          onAction: onEmptyAction,
+                        ),
+                      )
+                    : Column(
+                        key: const ValueKey<String>('content'),
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          ...List<Widget>.generate(visibleGroups.length, (
+                            index,
+                          ) {
+                            return Padding(
+                              padding: EdgeInsets.only(
+                                bottom: index < visibleGroups.length - 1
+                                    ? AppSpacing.s20
+                                    : 0,
+                              ),
+                              child: MoreMenuGroupCard(
+                                group: visibleGroups[index],
+                                onItemTap: onItemTap,
+                              ),
+                            );
+                          }),
+                          if (logoutLabel.isNotEmpty) ...<Widget>[
+                            const SizedBox(height: AppSpacing.s24),
+                            _LogoutCard(label: logoutLabel, onTap: onLogout),
+                          ],
+                        ],
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LogoutCard extends StatelessWidget {
+  const _LogoutCard({required this.label, this.onTap});
+
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final textTheme = Theme.of(context).textTheme;
+
+    return AppCard(
+      padding: EdgeInsets.zero,
+      onTap: onTap,
+      semanticLabel: label,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.s16,
+            vertical: AppSpacing.s12,
+          ),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: colors.danger.fill,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  Icons.logout_rounded,
+                  size: AppSpacing.iconMd,
+                  color: colors.danger.text,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s12),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: (textTheme.titleMedium ?? const TextStyle()).copyWith(
+                    color: colors.danger.text,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
