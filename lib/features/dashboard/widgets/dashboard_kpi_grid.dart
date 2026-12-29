@@ -206,8 +206,7 @@ class _DashboardKpiCard extends StatelessWidget {
                 height: 32,
                 decoration: BoxDecoration(
                   color: toneColors.fill,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
-                  border: Border.all(color: toneColors.border),
+                  borderRadius: BorderRadius.circular(9),
                 ),
                 alignment: Alignment.center,
                 child: Icon(
