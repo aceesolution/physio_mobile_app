@@ -174,98 +174,128 @@ class TodayPage extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.pageMargin,
                   ),
-                  child: Row(
-                    children: <Widget>[
-                      Icon(
-                        Icons.calendar_today_outlined,
-                        size: 16,
-                        color: colors.textSecondary,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.s12,
+                        vertical: AppSpacing.s4,
                       ),
-                      const SizedBox(width: AppSpacing.s8),
-                      Expanded(
-                        child: DualDateText(
-                          bsDate: bsDate,
-                          adDate: adDate,
-                          layout: DualDateLayout.inline,
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.radiusPill,
                         ),
+                        border: Border.all(color: colors.border),
                       ),
-                    ],
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Icon(
+                            Icons.calendar_today_outlined,
+                            size: 13,
+                            color: colors.textSecondary,
+                          ),
+                          const SizedBox(width: AppSpacing.s8),
+                          Flexible(
+                            child: DualDateText(
+                              bsDate: bsDate,
+                              adDate: adDate,
+                              layout: DualDateLayout.inline,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.s16),
               ],
-              if (isLoading)
-                const Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.pageMargin,
-                  ),
-                  child: TodayLoadingSkeleton(),
-                )
-              else if (errorMessage != null && !_hasKpiData)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.pageMargin,
-                  ),
-                  child: ErrorView(
-                    title: errorTitle,
-                    message: errorMessage,
-                    retryLabel: errorRetryLabel,
-                    onRetry: onRetry,
-                  ),
-                )
-              else ...<Widget>[
-                if (_hasKpiData) ...<Widget>[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.pageMargin,
-                    ),
-                    child: TodayKpiGrid(
-                      appointmentsTitle: kpiAppointmentsTitle,
-                      newPatientsTitle: kpiNewPatientsTitle,
-                      collectedTitle: kpiCollectedTitle,
-                      pendingDuesTitle: kpiPendingDuesTitle,
-                      currencySymbol: currencySymbol,
-                      appointmentsCountText: appointmentsCountText ?? '',
-                      appointmentsSubtext: appointmentsSubtext ?? '',
-                      newPatientsCountText: newPatientsCountText ?? '',
-                      newPatientsSubtext: newPatientsSubtext ?? '',
-                      collectedAmount: collectedAmount ?? 0,
-                      collectedSubtext: collectedSubtext ?? '',
-                      pendingDuesAmount: pendingDuesAmount ?? 0,
-                      pendingDuesSubtext: pendingDuesSubtext ?? '',
-                      isNewPatientsPositive: isNewPatientsPositive,
-                      onAppointmentsTap: onAppointmentsKpiTap,
-                      onNewPatientsTap: onNewPatientsKpiTap,
-                      onCollectedTap: onCollectedKpiTap,
-                      onPendingDuesTap: onPendingDuesKpiTap,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.s24),
-                ],
-                TodayQueueSection(
-                  queueSectionTitle: queueSectionTitle,
-                  searchHint: searchHint,
-                  clearSearchTooltip: clearSearchTooltip,
-                  emptyTitle: emptyTitle,
-                  emptyMessage: emptyMessage,
-                  emptyActionLabel: emptyActionLabel,
-                  errorTitle: errorTitle,
-                  errorRetryLabel: errorRetryLabel,
-                  filterOptions: filterOptions,
-                  selectedFilterId: selectedFilterId,
-                  onFilterChanged: onFilterChanged,
-                  queueSections: queueSections,
-                  searchController: searchController,
-                  searchQuery: searchQuery,
-                  isSearchLoading: isSearchLoading,
-                  errorMessage: errorMessage,
-                  onSearchChanged: onSearchChanged,
-                  onSearchSubmitted: onSearchSubmitted,
-                  onClearSearch: onClearSearch,
-                  onRetry: onRetry,
-                  onEmptyAction: onEmptyAction,
-                ),
-              ],
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 240),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                child: isLoading
+                    ? const Padding(
+                        key: ValueKey<String>('loading'),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.pageMargin,
+                        ),
+                        child: TodayLoadingSkeleton(),
+                      )
+                    : (errorMessage != null && !_hasKpiData)
+                    ? Padding(
+                        key: const ValueKey<String>('error'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.pageMargin,
+                        ),
+                        child: ErrorView(
+                          title: errorTitle,
+                          message: errorMessage,
+                          retryLabel: errorRetryLabel,
+                          onRetry: onRetry,
+                        ),
+                      )
+                    : Column(
+                        key: const ValueKey<String>('content'),
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          if (_hasKpiData) ...<Widget>[
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.pageMargin,
+                              ),
+                              child: TodayKpiGrid(
+                                appointmentsTitle: kpiAppointmentsTitle,
+                                newPatientsTitle: kpiNewPatientsTitle,
+                                collectedTitle: kpiCollectedTitle,
+                                pendingDuesTitle: kpiPendingDuesTitle,
+                                currencySymbol: currencySymbol,
+                                appointmentsCountText:
+                                    appointmentsCountText ?? '',
+                                appointmentsSubtext: appointmentsSubtext ?? '',
+                                newPatientsCountText:
+                                    newPatientsCountText ?? '',
+                                newPatientsSubtext: newPatientsSubtext ?? '',
+                                collectedAmount: collectedAmount ?? 0,
+                                collectedSubtext: collectedSubtext ?? '',
+                                pendingDuesAmount: pendingDuesAmount ?? 0,
+                                pendingDuesSubtext: pendingDuesSubtext ?? '',
+                                isNewPatientsPositive: isNewPatientsPositive,
+                                onAppointmentsTap: onAppointmentsKpiTap,
+                                onNewPatientsTap: onNewPatientsKpiTap,
+                                onCollectedTap: onCollectedKpiTap,
+                                onPendingDuesTap: onPendingDuesKpiTap,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.s24),
+                          ],
+                          TodayQueueSection(
+                            queueSectionTitle: queueSectionTitle,
+                            searchHint: searchHint,
+                            clearSearchTooltip: clearSearchTooltip,
+                            emptyTitle: emptyTitle,
+                            emptyMessage: emptyMessage,
+                            emptyActionLabel: emptyActionLabel,
+                            errorTitle: errorTitle,
+                            errorRetryLabel: errorRetryLabel,
+                            filterOptions: filterOptions,
+                            selectedFilterId: selectedFilterId,
+                            onFilterChanged: onFilterChanged,
+                            queueSections: queueSections,
+                            searchController: searchController,
+                            searchQuery: searchQuery,
+                            isSearchLoading: isSearchLoading,
+                            errorMessage: errorMessage,
+                            onSearchChanged: onSearchChanged,
+                            onSearchSubmitted: onSearchSubmitted,
+                            onClearSearch: onClearSearch,
+                            onRetry: onRetry,
+                            onEmptyAction: onEmptyAction,
+                          ),
+                        ],
+                      ),
+              ),
             ],
           ),
         ),
