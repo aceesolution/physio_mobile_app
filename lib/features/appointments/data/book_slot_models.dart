@@ -22,6 +22,19 @@ class BookSlotScreenStrings {
     this.emptySlotsMessage,
     this.errorRetryLabel,
     this.bookingMessage,
+    this.dateFieldLabel = 'Date',
+    this.dateFieldHint = 'Select date',
+    this.courseSectionTitle = 'Course of visits',
+    this.coursePatternLabel = 'Repeat pattern',
+    this.courseSingleLabel = 'Single visit',
+    this.courseDailyLabel = 'Daily',
+    this.courseAlternateLabel = 'Alternate days',
+    this.courseWeekdaysLabel = 'Selected weekdays',
+    this.courseCountLabel = 'Number of visits',
+    this.courseCountHelper = '1–60 visits using the selected start time.',
+    this.courseWeekdaysLabelTitle = 'Repeat on',
+    this.noteLabel = 'Notes (optional)',
+    this.noteHint = 'Add any notes for this appointment...',
   });
 
   final String pageTitle;
@@ -39,6 +52,19 @@ class BookSlotScreenStrings {
   final String? emptySlotsMessage;
   final String? errorRetryLabel;
   final String? bookingMessage;
+  final String dateFieldLabel;
+  final String dateFieldHint;
+  final String courseSectionTitle;
+  final String coursePatternLabel;
+  final String courseSingleLabel;
+  final String courseDailyLabel;
+  final String courseAlternateLabel;
+  final String courseWeekdaysLabel;
+  final String courseCountLabel;
+  final String courseCountHelper;
+  final String courseWeekdaysLabelTitle;
+  final String noteLabel;
+  final String noteHint;
 }
 
 /// Patient option displayed in the Book Slot patient selector.
