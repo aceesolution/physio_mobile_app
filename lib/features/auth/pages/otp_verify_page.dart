@@ -155,6 +155,7 @@ class _OtpVerifyPageState extends State<OtpVerifyPage> {
               widget.heading,
               style: (textTheme.headlineMedium ?? const TextStyle()).copyWith(
                 color: colors.textPrimary,
+                letterSpacing: -0.4,
               ),
             ),
             const SizedBox(height: AppSpacing.s4),
@@ -173,10 +174,19 @@ class _OtpVerifyPageState extends State<OtpVerifyPage> {
                 ),
               ),
             ],
-            if (hasError) ...<Widget>[
-              const SizedBox(height: AppSpacing.s16),
-              AppBanner(title: widget.errorMessage!, tone: StatusTone.danger),
-            ],
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              child: hasError
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.s16),
+                      child: AppBanner(
+                        title: widget.errorMessage!,
+                        tone: StatusTone.danger,
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
             const SizedBox(height: AppSpacing.s20),
             AppOtpField(
               length: widget.codeLength,

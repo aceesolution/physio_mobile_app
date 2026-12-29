@@ -58,50 +58,64 @@ class AuthPageShell extends StatelessWidget {
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      AuthBrandHeader(
-                        clinicName: clinicName,
-                        monogram: monogram,
-                        tagline: tagline,
-                        logo: brandLogo,
-                      ),
-                      SizedBox(height: verticalGap),
-                      AppCard(
-                        padding: EdgeInsets.all(cardPadding),
-                        child: child,
-                      ),
-                      if (belowCard != null) ...<Widget>[
-                        const SizedBox(height: AppSpacing.s12),
-                        belowCard!,
-                      ],
-                      if (footerNote != null &&
-                          footerNote!.isNotEmpty) ...<Widget>[
-                        const SizedBox(height: AppSpacing.s16),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            Icon(
-                              Icons.shield_outlined,
-                              size: AppSpacing.iconSm,
-                              color: colors.textSubtle,
-                            ),
-                            const SizedBox(width: AppSpacing.s8),
-                            Flexible(
-                              child: Text(
-                                footerNote!,
-                                textAlign: TextAlign.center,
-                                style:
-                                    (textTheme.bodySmall ?? const TextStyle())
-                                        .copyWith(color: colors.textSubtle),
-                              ),
-                            ),
-                          ],
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0.0, end: 1.0),
+                    duration: const Duration(milliseconds: 280),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, t, content) {
+                      return Opacity(
+                        opacity: t,
+                        child: Transform.translate(
+                          offset: Offset(0, (1 - t) * 14),
+                          child: content,
                         ),
+                      );
+                    },
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        AuthBrandHeader(
+                          clinicName: clinicName,
+                          monogram: monogram,
+                          tagline: tagline,
+                          logo: brandLogo,
+                        ),
+                        SizedBox(height: verticalGap),
+                        AppCard(
+                          padding: EdgeInsets.all(cardPadding),
+                          child: child,
+                        ),
+                        if (belowCard != null) ...<Widget>[
+                          const SizedBox(height: AppSpacing.s12),
+                          belowCard!,
+                        ],
+                        if (footerNote != null &&
+                            footerNote!.isNotEmpty) ...<Widget>[
+                          const SizedBox(height: AppSpacing.s16),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              Icon(
+                                Icons.shield_outlined,
+                                size: AppSpacing.iconSm,
+                                color: colors.textSubtle,
+                              ),
+                              const SizedBox(width: AppSpacing.s8),
+                              Flexible(
+                                child: Text(
+                                  footerNote!,
+                                  textAlign: TextAlign.center,
+                                  style:
+                                      (textTheme.bodySmall ?? const TextStyle())
+                                          .copyWith(color: colors.textSubtle),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
