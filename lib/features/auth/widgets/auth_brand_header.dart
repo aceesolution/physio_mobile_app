@@ -28,11 +28,11 @@ class AuthBrandHeader extends StatelessWidget {
       children: <Widget>[
         logo ??
             Container(
-              width: 64,
-              height: 64,
+              width: 58,
+              height: 58,
               decoration: BoxDecoration(
                 color: colors.brandPrimary,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+                borderRadius: BorderRadius.circular(16),
                 boxShadow: AppElevation.level1,
               ),
               alignment: Alignment.center,
@@ -44,12 +44,12 @@ class AuthBrandHeader extends StatelessWidget {
                           .copyWith(
                             color: colors.onBrand,
                             fontWeight: FontWeight.w700,
-                            letterSpacing: 0.6,
+                            letterSpacing: 0.8,
                           ),
                     )
                   : Icon(
                       Icons.local_hospital_outlined,
-                      size: 28,
+                      size: 26,
                       color: colors.onBrand,
                     ),
             ),
@@ -61,6 +61,8 @@ class AuthBrandHeader extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: (textTheme.headlineLarge ?? const TextStyle()).copyWith(
             color: colors.textPrimary,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.5,
           ),
         ),
         if (tagline != null && tagline!.isNotEmpty) ...<Widget>[
