@@ -292,10 +292,22 @@ class _TitleAndMonthRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final monthText = DualDateText(
-      bsDate: bsMonthYear,
-      adDate: adMonthYear,
-      layout: DualDateLayout.inline,
+    final colors = context.appColors;
+    final monthText = Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s12,
+        vertical: AppSpacing.s4,
+      ),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        border: Border.all(color: colors.border),
+      ),
+      child: DualDateText(
+        bsDate: bsMonthYear,
+        adDate: adMonthYear,
+        layout: DualDateLayout.inline,
+      ),
     );
 
     return LayoutBuilder(
