@@ -34,6 +34,7 @@ class AppointmentListCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final toneColors = colors.status(item.statusTone);
     final textTheme = Theme.of(context).textTheme;
     final hasSecondary =
         item.secondaryActionLabel != null &&
@@ -42,127 +43,194 @@ class AppointmentListCard extends StatelessWidget {
         item.primaryActionLabel != null && item.primaryActionLabel!.isNotEmpty;
     final hasArrival =
         item.arrivalInfoLabel != null && item.arrivalInfoLabel!.isNotEmpty;
+    final isDangerNote = item.statusTone == StatusTone.danger;
 
     return AppCard(
+      padding: EdgeInsets.zero,
       onTap: onTap,
       semanticLabel: item.patientName,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
+      child: Stack(
         children: <Widget>[
-          _TopMetaRow(item: item),
-          const SizedBox(height: AppSpacing.s8),
-          Text.rich(
-            TextSpan(
-              text: item.patientName,
-              style: (textTheme.headlineSmall ?? const TextStyle()).copyWith(
-                color: colors.textPrimary,
-              ),
-              children: <InlineSpan>[
-                if (item.ageGenderLabel.isNotEmpty)
-                  TextSpan(
-                    text: '  ·  ${item.ageGenderLabel}',
-                    style: (textTheme.bodyMedium ?? const TextStyle()).copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
-              ],
+          Positioned(
+            top: 0,
+            bottom: 0,
+            left: 0,
+            width: 3,
+            child: ColoredBox(
+              color: item.statusTone == StatusTone.neutral
+                  ? colors.border
+                  : toneColors.text,
             ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: AppSpacing.s8),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final textScale = MediaQuery.textScalerOf(context).scale(1);
-              final shouldStack =
-                  constraints.maxWidth < 250 || textScale > 1.25;
-
-              final condition = Text(
-                item.conditionLabel,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: (textTheme.bodyMedium ?? const TextStyle()).copyWith(
-                  color: colors.textSecondary,
-                ),
-              );
-              final session = Text(
-                item.sessionProgressLabel,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.tabular(
-                  (textTheme.bodySmall ?? const TextStyle()).copyWith(
-                    color: colors.textSecondary,
-                  ),
-                ),
-              );
-
-              if (shouldStack) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    condition,
-                    if (item.sessionProgressLabel.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: 2),
-                      session,
-                    ],
-                  ],
-                );
-              }
-
-              return Row(
-                children: <Widget>[
-                  Expanded(child: condition),
-                  if (item.sessionProgressLabel.isNotEmpty) ...<Widget>[
-                    const SizedBox(width: AppSpacing.s8),
-                    Flexible(fit: FlexFit.loose, child: session),
-                  ],
-                ],
-              );
-            },
-          ),
-          if (hasArrival) ...<Widget>[
-            const SizedBox(height: AppSpacing.s8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.cardPadding + 3,
+              AppSpacing.s12,
+              AppSpacing.cardPadding,
+              AppSpacing.s12,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.only(top: 1),
-                  child: Icon(
-                    Icons.schedule_rounded,
-                    size: AppSpacing.iconSm,
-                    color: colors.success.text,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.s4),
-                Expanded(
-                  child: Text(
-                    item.arrivalInfoLabel!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.tabular(
-                      (textTheme.bodySmall ?? const TextStyle()).copyWith(
-                        color: colors.textSecondary,
+                _TopMetaRow(item: item),
+                const SizedBox(height: AppSpacing.s8),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          text: item.patientName,
+                          style: (textTheme.titleMedium ?? const TextStyle())
+                              .copyWith(
+                                color: colors.textPrimary,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.2,
+                              ),
+                          children: <InlineSpan>[
+                            if (item.ageGenderLabel.isNotEmpty)
+                              TextSpan(
+                                text: '  ·  ${item.ageGenderLabel}',
+                                style:
+                                    (textTheme.bodySmall ?? const TextStyle())
+                                        .copyWith(color: colors.textSecondary),
+                              ),
+                          ],
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                  ),
+                    if (onTap != null) ...<Widget>[
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: colors.textSubtle,
+                      ),
+                    ],
+                  ],
                 ),
+                const SizedBox(height: 4),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final textScale = MediaQuery.textScalerOf(context).scale(1);
+                    final shouldStack =
+                        constraints.maxWidth < 250 || textScale > 1.25;
+
+                    final condition = Text(
+                      item.conditionLabel,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: (textTheme.bodySmall ?? const TextStyle())
+                          .copyWith(
+                            color: colors.textSecondary,
+                            fontWeight: FontWeight.w500,
+                          ),
+                    );
+                    final session = Text(
+                      item.sessionProgressLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.tabular(
+                        (textTheme.labelSmall ?? const TextStyle()).copyWith(
+                          color: colors.textSubtle,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    );
+
+                    if (shouldStack) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          condition,
+                          if (item.sessionProgressLabel.isNotEmpty) ...<Widget>[
+                            const SizedBox(height: 2),
+                            session,
+                          ],
+                        ],
+                      );
+                    }
+
+                    return Row(
+                      children: <Widget>[
+                        Expanded(child: condition),
+                        if (item.sessionProgressLabel.isNotEmpty) ...<Widget>[
+                          const SizedBox(width: AppSpacing.s8),
+                          Flexible(fit: FlexFit.loose, child: session),
+                        ],
+                      ],
+                    );
+                  },
+                ),
+                if (hasArrival) ...<Widget>[
+                  const SizedBox(height: AppSpacing.s8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.s8,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isDangerNote ? colors.danger.fill : colors.canvas,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: isDangerNote
+                            ? colors.danger.border
+                            : colors.border,
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Padding(
+                          padding: const EdgeInsets.only(top: 1),
+                          child: Icon(
+                            isDangerNote
+                                ? Icons.event_busy_outlined
+                                : Icons.notes_rounded,
+                            size: 13,
+                            color: isDangerNote
+                                ? colors.danger.text
+                                : colors.textSubtle,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            item.arrivalInfoLabel!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.tabular(
+                              (textTheme.bodySmall ?? const TextStyle())
+                                  .copyWith(
+                                    color: isDangerNote
+                                        ? colors.danger.text
+                                        : colors.textSecondary,
+                                  ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                if (hasSecondary || hasPrimary) ...<Widget>[
+                  const SizedBox(height: AppSpacing.s12),
+                  const AppDivider(),
+                  const SizedBox(height: AppSpacing.s8),
+                  _ActionRow(
+                    item: item,
+                    hasSecondary: hasSecondary,
+                    hasPrimary: hasPrimary,
+                    onSecondaryAction: onSecondaryAction,
+                    onPrimaryAction: onPrimaryAction,
+                  ),
+                ],
               ],
             ),
-          ],
-          if (hasSecondary || hasPrimary) ...<Widget>[
-            const SizedBox(height: AppSpacing.s12),
-            const AppDivider(),
-            const SizedBox(height: AppSpacing.s12),
-            _ActionRow(
-              item: item,
-              hasSecondary: hasSecondary,
-              hasPrimary: hasPrimary,
-              onSecondaryAction: onSecondaryAction,
-              onPrimaryAction: onPrimaryAction,
-            ),
-          ],
+          ),
         ],
       ),
     );
@@ -179,29 +247,43 @@ class _TopMetaRow extends StatelessWidget {
     final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
 
-    final timeAndCode = Text.rich(
-      TextSpan(
-        text: item.timeLabel,
-        style: AppTextStyles.tabular(
-          (textTheme.labelMedium ?? const TextStyle()).copyWith(
-            color: colors.info.text,
-            fontWeight: FontWeight.w600,
+    final timeAndCode = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: colors.canvas,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: colors.border),
+          ),
+          child: Text(
+            item.timeLabel,
+            style: AppTextStyles.tabular(
+              (textTheme.labelSmall ?? const TextStyle()).copyWith(
+                color: colors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ),
-        children: <InlineSpan>[
-          if (item.patientCode.isNotEmpty)
-            TextSpan(
-              text: '  •  ${item.patientCode}',
+        if (item.patientCode.isNotEmpty) ...<Widget>[
+          const SizedBox(width: AppSpacing.s8),
+          Flexible(
+            child: Text(
+              item.patientCode,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppTextStyles.tabular(
-                (textTheme.labelMedium ?? const TextStyle()).copyWith(
-                  color: colors.textSecondary,
+                (textTheme.labelSmall ?? const TextStyle()).copyWith(
+                  color: colors.textSubtle,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
+          ),
         ],
-      ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+      ],
     );
 
     final badge = StatusBadge(
@@ -217,11 +299,7 @@ class _TopMetaRow extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              timeAndCode,
-              const SizedBox(height: AppSpacing.s4),
-              badge,
-            ],
+            children: <Widget>[timeAndCode, const SizedBox(height: 6), badge],
           );
         }
 
@@ -269,6 +347,7 @@ class _ActionRow extends StatelessWidget {
             ? AppButton(
                 label: item.secondaryActionLabel!,
                 variant: item.secondaryActionVariant,
+                size: AppButtonSize.compact,
                 isFullWidth: true,
                 onPressed: item.isSecondaryActionEnabled
                     ? onSecondaryAction
@@ -280,6 +359,7 @@ class _ActionRow extends StatelessWidget {
             ? AppButton(
                 label: item.primaryActionLabel!,
                 variant: AppButtonVariant.primary,
+                size: AppButtonSize.compact,
                 isFullWidth: true,
                 onPressed: item.isPrimaryActionEnabled ? onPrimaryAction : null,
               )
