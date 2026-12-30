@@ -38,4 +38,20 @@ abstract final class ApiEndpoints {
   static String classRoster(String id) => '/classes/${id.trim()}/roster';
   static String classRosterItem(String classId, String bookingId) =>
       '/classes/${classId.trim()}/roster/${bookingId.trim()}';
+  static const String daybook = '/daybook';
+  static const String daybookMonth = '/daybook/month';
+  static const String daybookVisitCheck = '/daybook/visit-check';
+  static const String daybookVisits = '/daybook/visits';
+  static String daybookVisitUndo(String id) =>
+      '/daybook/visits/${id.trim()}/undo';
+  static const String daybookClose = '/daybook/close';
+  static const String daybookReopen = '/daybook/reopen';
+  static const String daybookAccountingExport = '/daybook/accounting-export';
+  static const String accountingSettings = '/settings/accounting';
+  static const String expenseCategories = '/expense-categories';
+  static String expenseCategoryDetail(String id) =>
+      '/expense-categories/${id.trim()}';
+  static const String expenses = '/expenses';
+  static String expenseDetail(String id) => '/expenses/${id.trim()}';
+  static String expenseRemove(String id) => '/expenses/${id.trim()}/remove';
 }
