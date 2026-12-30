@@ -9,7 +9,7 @@ import '../../features/classes/data/class_session_model.dart';
 import '../../features/classes/data/classes_api_service.dart';
 import '../../features/classes/pages/classes_page.dart';
 import '../../features/conditions/pages/conditions_page.dart';
-import '../../features/daybook/pages/daybook_page.dart';
+import '../../features/daybook/widgets/daybook_host.dart';
 import '../../features/dashboard/widgets/dashboard_host.dart';
 import '../../features/enquiries/data/enquiries_api_service.dart';
 import '../../features/enquiries/data/enquiry_model.dart';
@@ -103,7 +103,7 @@ class _NavBarHostState extends State<NavBarHost> {
           }
           if (item.id == 'daybook') {
             Navigator.of(context).push<void>(
-              MaterialPageRoute<void>(builder: (_) => const DayBookPage()),
+              MaterialPageRoute<void>(builder: (_) => const DayBookHost()),
             );
             return;
           }
