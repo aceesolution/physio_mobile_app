@@ -221,6 +221,11 @@ abstract final class NavBarPreviewData {
           label: 'Reports',
           icon: Icons.bar_chart_rounded,
         ),
+        MoreMenuItem(
+          id: 'campaigns',
+          label: 'Campaigns',
+          icon: Icons.campaign_outlined,
+        ),
       ],
     ),
     MoreMenuGroup(
