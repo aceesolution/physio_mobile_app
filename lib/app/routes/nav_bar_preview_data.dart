@@ -44,7 +44,6 @@ abstract final class NavBarPreviewData {
     emptyActionLabel: 'Reset filters',
     errorTitle: 'Could not load appointments',
     errorRetryLabel: 'Retry',
-    notificationsTooltip: 'Notifications',
   );
 
   static const appointmentDays = <AppointmentDayOption>[
@@ -160,7 +159,6 @@ abstract final class NavBarPreviewData {
     emptyTitle: 'No menu items available',
     errorTitle: 'Could not load menu',
     errorRetryLabel: 'Retry',
-    notificationsTooltip: 'Notifications',
   );
 
   static const moreGroups = <MoreMenuGroup>[
