@@ -33,6 +33,7 @@ abstract final class ApiEndpoints {
   static String enquiryDetail(String id) => '/enquiries/${id.trim()}';
   static const String waitlist = '/waitlist';
   static String waitlistDetail(String id) => '/waitlist/${id.trim()}';
+  static const String recall = '/recall';
   static const String classes = '/classes';
   static String classDetail(String id) => '/classes/${id.trim()}';
   static String classCancel(String id) => '/classes/${id.trim()}/cancel';
