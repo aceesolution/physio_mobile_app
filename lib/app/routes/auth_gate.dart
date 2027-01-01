@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../localization/app_strings.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/services/token_storage.dart';
@@ -183,7 +184,21 @@ class _AuthGateState extends State<AuthGate> {
       return widget.authenticatedChild;
     }
 
+    final s = AppStrings.of(context);
     return LoginPage(
+      heading: s.signIn,
+      subheading: s.signInSubheading,
+      emailLabel: s.email,
+      emailHint: s.emailHint,
+      emailRequiredError: s.emailRequiredError,
+      emailInvalidError: s.emailInvalidError,
+      passwordLabel: s.password,
+      passwordHint: s.passwordHint,
+      passwordRequiredError: s.passwordRequiredError,
+      showPasswordTooltip: s.showPassword,
+      hidePasswordTooltip: s.hidePassword,
+      forgotPasswordLabel: s.forgotPasswordQuestion,
+      submitLabel: s.signIn,
       isSubmitting: _isSubmitting,
       errorMessage: _loginError,
       onSubmit: _handleLogin,
@@ -256,7 +271,16 @@ class _ForgotPasswordRouteHostState extends State<_ForgotPasswordRouteHost> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     return ForgotPasswordPage(
+      heading: s.forgotPasswordTitle,
+      subheading: s.forgotPasswordSubheading,
+      emailLabel: s.email,
+      emailHint: s.emailHint,
+      emailRequiredError: s.emailRequiredError,
+      emailInvalidError: s.emailInvalidError,
+      sendCodeLabel: s.sendCode,
+      backLabel: s.backToSignIn,
       isSubmitting: _isSending,
       errorMessage: _errorMessage,
       onSendCode: _handleSendCode,
@@ -319,7 +343,16 @@ class _ForgotOtpRouteHostState extends State<_ForgotOtpRouteHost> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     return OtpVerifyPage(
+      heading: s.verifyCodeTitle,
+      subheading: s.verifyCodeSubheading,
+      codeLabel: s.verificationCode,
+      codeRequiredError: s.codeRequiredError,
+      codeInvalidError: s.codeRequiredError,
+      submitLabel: s.verify,
+      resendLabel: s.resendCode,
+      backLabel: s.backToSignIn,
       destinationLabel: widget.email,
       isResending: _isResending,
       errorMessage: _errorMessage,
