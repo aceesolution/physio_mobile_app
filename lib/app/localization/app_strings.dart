@@ -53,7 +53,6 @@ class AppStrings {
   String get copiedToClipboard =>
       _t('Copied to clipboard', 'क्लिपबोर्डमा कपी भयो');
   String get notProvided => _t('Not provided', 'उल्लेख छैन');
-  String get notifications => _t('Notifications', 'सूचनाहरू');
   String get all => _t('All', 'सबै');
   String get month => _t('Month', 'महिना');
   String get year => _t('Year', 'वर्ष');
@@ -704,4 +703,423 @@ class AppStrings {
     'Clinic activity and record changes will appear here once loaded.',
     'क्लिनिकका गतिविधि र परिवर्तनहरू लोड भएपछि यहाँ देखिनेछन्।',
   );
+
+  // ---------------------------------------------------------------------------
+  // Auth (Login, Forgot Password, OTP Verify, Auth Code)
+  // ---------------------------------------------------------------------------
+  String get signIn => _t('Sign in', 'साइन इन');
+  String get signInSubheading => _t(
+    'Sign in with your email and password',
+    'आफ्नो इमेल र पासवर्डले साइन इन गर्नुहोस्',
+  );
+  String get emailHint => _t('name@email.com', 'name@email.com');
+  String get emailRequiredError => _t(
+    'Please enter your email address.',
+    'कृपया आफ्नो इमेल ठेगाना लेख्नुहोस्।',
+  );
+  String get emailInvalidError => _t(
+    'Please enter a valid email address.',
+    'कृपया मान्य इमेल ठेगाना लेख्नुहोस्।',
+  );
+  String get passwordHint =>
+      _t('Enter your password', 'आफ्नो पासवर्ड लेख्नुहोस्');
+  String get passwordRequiredError =>
+      _t('Please enter your password.', 'कृपया आफ्नो पासवर्ड लेख्नुहोस्।');
+  String get showPassword => _t('Show password', 'पासवर्ड देखाउनुहोस्');
+  String get hidePassword => _t('Hide password', 'पासवर्ड लुकाउनुहोस्');
+  String get forgotPasswordQuestion =>
+      _t('Forgot password?', 'पासवर्ड बिर्सनुभयो?');
+  String get forgotPasswordTitle =>
+      _t('Forgot password', 'पासवर्ड बिर्सनुभयो');
+  String get forgotPasswordSubheading => _t(
+    'Enter your email and we will send you a verification code.',
+    'आफ्नो इमेल लेख्नुहोस्, हामी प्रमाणिकरण कोड पठाउनेछौं।',
+  );
+  String get sendCode => _t('Send code', 'कोड पठाउनुहोस्');
+  String get backToSignIn =>
+      _t('Back to sign in', 'साइन इनमा फर्कनुहोस्');
+  String get verifyCodeTitle => _t('Verify code', 'कोड प्रमाणित गर्नुहोस्');
+  String get verifyCodeSubheading => _t(
+    'Enter the 6-digit code sent to',
+    'पठाइएको ६ अंकको कोड लेख्नुहोस्',
+  );
+  String get verificationCode =>
+      _t('Verification code', 'प्रमाणिकरण कोड');
+  String get codeRequiredError => _t(
+    'Please enter all 6 digits of the code.',
+    'कृपया ६ वटै अंकको कोड लेख्नुहोस्।',
+  );
+  String get verify => _t('Verify', 'प्रमाणित गर्नुहोस्');
+  String get resendCode => _t('Resend code', 'कोड पुनः पठाउनुहोस्');
+  String get authCodeTitle =>
+      _t('Authentication code', 'प्रमाणीकरण कोड');
+  String get authCodeSubheading => _t(
+    'Enter the 6-digit code from your authenticator app.',
+    'आफ्नो अथेन्टिकेटर एपको ६ अंकको कोड लेख्नुहोस्।',
+  );
+
+  // ---------------------------------------------------------------------------
+  // Dashboard
+  // ---------------------------------------------------------------------------
+  String get dashboardTitle => _t('Dashboard', 'ड्यासबोर्ड');
+  String get viewWebsite => _t('View website', 'वेबसाइट हेर्नुहोस्');
+  String get bookLabel => _t('Book', 'बुक');
+  String get newPatientTitle => _t('New patient', 'नयाँ बिरामी');
+  String get kpiNewPatientsToday =>
+      _t('New patients today', 'आजका नयाँ बिरामी');
+  String get kpiDuesToCollect =>
+      _t('Dues to collect', 'उठाउन बाँकी रकम');
+  String get comingUpToday => _t('Coming up today', 'आज आगामी');
+  String get openToday => _t('Open Today', 'आज खोल्नुहोस्');
+  String get noMoreAppointmentsToday =>
+      _t('No more appointments today', 'आज थप अपोइन्टमेन्ट छैनन्');
+  String get newBookingsTodayMessage => _t(
+    'New bookings for today will show up here.',
+    'आजका नयाँ बुकिङहरू यहाँ देखिनेछन्।',
+  );
+  String get finishSettingUp =>
+      _t('Finish setting up', 'सेटअप पूरा गर्नुहोस्');
+  String get continueSetup => _t('Continue setup', 'सेटअप जारी राख्नुहोस्');
+  String get visitsLabel => _t('Visits', 'भेटहरू');
+  String get topConditions => _t('Top conditions', 'प्रमुख समस्याहरू');
+  String get noNewCasesYet =>
+      _t('No new cases yet', 'अहिलेसम्म नयाँ केस छैन');
+  String get topReferringDoctors =>
+      _t('Top referring doctors', 'शीर्ष रेफर गर्ने डाक्टरहरू');
+  String get noReferralsYet =>
+      _t('No referrals yet', 'अहिलेसम्म कुनै रेफरल छैन');
+  String get visitsPerPhysio =>
+      _t('Visits per physio', 'फिजियो अनुसार भेट');
+  String get noVisitsYet => _t('No visits yet', 'अहिलेसम्म कुनै भेट छैन');
+  String get myWork => _t('My work', 'मेरो काम');
+  String get billingToday => _t('Billing today', 'आजको बिलिङ');
+  String get couldNotLoadDashboard =>
+      _t('Could not load dashboard', 'ड्यासबोर्ड लोड गर्न सकिएन');
+  String get visitsTodayLabel => _t('Visits today', 'आजका भेटहरू');
+  String get patientsInTreatment =>
+      _t('Patients in treatment', 'उपचारमा रहेका बिरामी');
+  String get sessionsThisMonth =>
+      _t('Sessions this month', 'यस महिनाका सेसन');
+  String get assessmentsInDraft =>
+      _t('Assessments in draft', 'ड्राफ्ट मूल्याङ्कन');
+  String get leftUnpaidToday =>
+      _t("Left unpaid on today's bills", 'आजका बिलमा तिर्न बाँकी');
+  String get nothingYet => _t('Nothing yet', 'अहिलेसम्म छैन');
+  String doneAndHereNow(int done, int here) => isNepali
+      ? '$done सम्पन्न · $here अहिले यहाँ'
+      : '$done done · $here here now';
+  String visitsDoneRatio(int done, int total) => isNepali
+      ? '$total मध्ये $done सम्पन्न'
+      : '$done of $total done';
+  String monthSoFar(String label) =>
+      isNepali ? '$label (अहिलेसम्म)' : '$label so far';
+  String comparedWithPrev(String prev) => isNepali
+      ? '$prev को सोही दिनसँग तुलना'
+      : 'Compared with $prev up to the same day';
+
+  // ---------------------------------------------------------------------------
+  // Conditions & Exercises
+  // ---------------------------------------------------------------------------
+  String get conditionsLibraryTitle =>
+      _t('Conditions library', 'अवस्था पुस्तकालय');
+  String get exerciseLibraryTitle =>
+      _t('Exercise library', 'व्यायाम पुस्तकालय');
+  String get tabConditions => _t('Conditions', 'अवस्थाहरू');
+  String get tabExercises => _t('Exercises', 'व्यायामहरू');
+  String get allRegions => _t('All regions', 'सबै क्षेत्र');
+  String get bodyRegion => _t('Body region', 'शरीरको भाग');
+  String get purposeLabel => _t('Purpose', 'उद्देश्य');
+  String get prescriptionLabel => _t('Prescription', 'निर्देशन');
+  String get templatesLabel => _t('Templates', 'टेम्प्लेट');
+  String get activeLabel => _t('Active', 'सक्रिय');
+  String get inactiveLabel => _t('Inactive', 'निष्क्रिय');
+  String get websiteLibrary => _t('Website library', 'वेबसाइट पुस्तकालय');
+  String get shownLabel => _t('Shown', 'देखाइएको');
+  String get hiddenLabel => _t('Hidden', 'लुकाइएको');
+  String get videoLink => _t('Video link', 'भिडियो लिंक');
+  String get editExercise => _t('Edit exercise', 'व्यायाम सम्पादन');
+  String get deleteExercise => _t('Delete exercise', 'व्यायाम मेटाउनुहोस्');
+  String get newCondition => _t('New condition', 'नयाँ अवस्था');
+  String get newExercise => _t('New exercise', 'नयाँ व्यायाम');
+  String get deleteCondition => _t('Delete condition', 'अवस्था मेटाउनुहोस्');
+  String get saveCondition => _t('Save condition', 'अवस्था सेभ गर्नुहोस्');
+  String get couldNotLoadCondition =>
+      _t('Could not load condition', 'अवस्था लोड गर्न सकिएन');
+  String get couldNotLoadConditions =>
+      _t('Could not load conditions', 'अवस्थाहरू लोड गर्न सकिएन');
+  String get couldNotLoadExercises =>
+      _t('Could not load exercises', 'व्यायामहरू लोड गर्न सकिएन');
+  String get noConditionsYet =>
+      _t('No conditions yet', 'अहिलेसम्म कुनै अवस्था छैन');
+  String get noMatchingConditions =>
+      _t('No matching conditions', 'मिल्ने अवस्था भेटिएन');
+  String get noExercisesYet =>
+      _t('No exercises yet', 'अहिलेसम्म कुनै व्यायाम छैन');
+  String get noMatchingExercises =>
+      _t('No matching exercises', 'मिल्ने व्यायाम भेटिएन');
+  String get standardClinicalContent =>
+      _t('Standard clinical content', 'मानक क्लिनिकल सामग्री');
+  String get standardClinicalContentMsg => _t(
+    "The library starts with standard content. Have your lead physiotherapist review and adjust it to your clinic's protocols before relying on it.",
+    'पुस्तकालय मानक सामग्रीबाट सुरु हुन्छ। प्रयोग गर्नुअघि प्रमुख फिजियोथेरापिस्टबाट जाँच गरी क्लिनिक अनुसार परिमार्जन गर्नुहोस्।',
+  );
+  String get conditionSearchHint =>
+      _t('Name, Nepali name or ICD-10', 'नाम, नेपाली नाम वा ICD-10');
+  String get exerciseSearchHint =>
+      _t('Name or purpose', 'नाम वा उद्देश्य');
+  String get conditionDetails => _t('Condition details', 'अवस्था विवरण');
+  String get exerciseDetails => _t('Exercise details', 'व्यायाम विवरण');
+  String get nameLabel => _t('Name', 'नाम');
+  String get nameNepaliLabel => _t('Name (Nepali)', 'नाम (नेपाली)');
+  String get enterConditionName =>
+      _t('Enter condition name', 'अवस्थाको नाम लेख्नुहोस्');
+  String get enterExerciseName =>
+      _t('Enter exercise name', 'व्यायामको नाम लेख्नुहोस्');
+  String get optionalNepaliName =>
+      _t('Optional Nepali name', 'ऐच्छिक नेपाली नाम');
+  String get summaryLabel => _t('Summary', 'सारांश');
+  String get redFlagsLabel => _t('Red flags', 'खतराका संकेत');
+  String get difficultyLabel => _t('Difficulty', 'कठिनाइ स्तर');
+  String get setsLabel => _t('Sets', 'सेट');
+  String get repsLabel => _t('Reps', 'पटक');
+  String get holdSecondsLabel => _t('Hold (s)', 'रोक्ने समय (से.)');
+  String get instructionsLabel => _t('Instructions', 'निर्देशनहरू');
+  String countConditions(int count) => isNepali
+      ? '$count अवस्था'
+      : (count == 1 ? '1 condition' : '$count conditions');
+  String countExercises(int count) => isNepali
+      ? '$count व्यायाम'
+      : (count == 1 ? '1 exercise' : '$count exercises');
+
+  // ---------------------------------------------------------------------------
+  // Settings
+  // ---------------------------------------------------------------------------
+  String get settingsTitle => _t('Settings', 'सेटिङ्स');
+  String get teamGroup => _t('Team', 'टोली');
+  String get clinicDetails => _t('Clinic details', 'क्लिनिक विवरण');
+  String get clinicDetailsSubtitle =>
+      _t('Name, contact, address & PAN', 'नाम, सम्पर्क, ठेगाना र प्यान');
+  String get branchHours => _t('Branch & hours', 'शाखा र समय');
+  String get branchHoursSubtitle =>
+      _t('Locations & opening schedules', 'स्थान र खुल्ने समय तालिका');
+  String get staffTitle => _t('Staff', 'कर्मचारी');
+  String get staffSubtitle =>
+      _t('Team accounts & roles', 'टोलीका खाता र भूमिकाहरू');
+  String get changePassword =>
+      _t('Change password', 'पासवर्ड परिवर्तन गर्नुहोस्');
+  String get changePasswordSubtitle =>
+      _t('Update your account password', 'आफ्नो खाताको पासवर्ड अपडेट गर्नुहोस्');
+
+  // ---------------------------------------------------------------------------
+  // Enquiries, Recall list, Waitlist, Classes
+  // ---------------------------------------------------------------------------
+  String get enquiriesTitle => _t('Enquiries', 'सोधपुछ');
+  String get couldNotLoadEnquiries =>
+      _t('Could not load enquiries', 'सोधपुछ लोड गर्न सकिएन');
+  String get statusContacted => _t('Contacted', 'सम्पर्क गरिएको');
+  String get statusClosed => _t('Closed', 'बन्द');
+  String get enquiryDetails => _t('Enquiry details', 'सोधपुछ विवरण');
+  String get noNewEnquiries => _t('No new enquiries', 'नयाँ सोधपुछ छैन');
+  String get noContactedEnquiries =>
+      _t('No contacted enquiries', 'सम्पर्क गरिएको सोधपुछ छैन');
+  String get noClosedEnquiries =>
+      _t('No closed enquiries', 'बन्द सोधपुछ छैन');
+  String get noEnquiriesYet =>
+      _t('No enquiries yet', 'अहिलेसम्म कुनै सोधपुछ छैन');
+  String get updateStatusUpper =>
+      _t('UPDATE STATUS', 'अवस्था अपडेट गर्नुहोस्');
+  String get preferredDate => _t('Preferred date', 'इच्छित मिति');
+  String get sourcePage => _t('Source page', 'स्रोत पृष्ठ');
+  String get receivedLabel => _t('Received', 'प्राप्त मिति');
+
+  String get recallListTitle => _t('Recall list', 'पुनः सम्पर्क सूची');
+  String get couldNotLoadRecall =>
+      _t('Could not load recall list', 'पुनः सम्पर्क सूची लोड गर्न सकिएन');
+  String get recallLoadError =>
+      _t('Unable to load the recall list. Please try again.', 'पुनः सम्पर्क सूची लोड गर्न सकिएन। फेरि प्रयास गर्नुहोस्।');
+  String get allCaughtUp => _t('All caught up', 'सबै अद्यावधिक छ');
+  String get recallEmptyMessage => _t(
+    'No recall records were returned.',
+    'पुनः सम्पर्कका कुनै रेकर्ड भेटिएनन्।',
+  );
+
+  String get waitlistTitle => _t('Waitlist', 'प्रतीक्षा सूची');
+  String get addToWaitlist =>
+      _t('Add to waitlist', 'प्रतीक्षा सूचीमा थप्नुहोस्');
+  String get removeFromWaitlist =>
+      _t('Remove from waitlist', 'प्रतीक्षा सूचीबाट हटाउनुहोस्');
+  String get waitlistEntry => _t('Waitlist entry', 'प्रतीक्षा सूची विवरण');
+  String get couldNotLoadWaitlist =>
+      _t('Could not load waitlist', 'प्रतीक्षा सूची लोड गर्न सकिएन');
+  String get nobodyWaiting =>
+      _t('Nobody is waiting.', 'प्रतीक्षा सूचीमा कोही छैन।');
+  String get waitlistEmptyMessage => _t(
+    'Patients who want an earlier or particular time appear here so you can book or email an offer.',
+    'चाँडो वा निश्चित समय चाहने बिरामीहरू यहाँ देखिनेछन् ताकि तपाईं बुक वा प्रस्ताव पठाउन सक्नुहोस्।',
+  );
+  String get visitType => _t('Visit type', 'भेट प्रकार');
+  String get timeOfDay => _t('Time of day', 'दिनको समय');
+  String get dateWindow => _t('Date window', 'मिति दायरा');
+  String get addedLabel => _t('Added', 'थपिएको');
+  String get noteUpper => _t('NOTE', 'टिप्पणी');
+  String patientsWaitingUpper(int n) => isNepali
+      ? '$n बिरामी प्रतीक्षामा'
+      : (n == 1 ? '1 PATIENT WAITING' : '$n PATIENTS WAITING');
+
+  String get classesTitle => _t('Classes', 'कक्षाहरू');
+  String get newClass => _t('New class', 'नयाँ कक्षा');
+  String get couldNotLoadClasses =>
+      _t('Could not load classes', 'कक्षाहरू लोड गर्न सकिएन');
+  String get noClassesTitle => _t(
+    'No classes in the next four weeks.',
+    'आगामी चार हप्तामा कुनै कक्षा छैन।',
+  );
+  String get noClassesMessage => _t(
+    "Group sessions such as back school, pilates or balance. The leader's time is blocked for one-to-one visits.",
+    'ब्याक स्कूल, पिलेट्स वा ब्यालेन्स जस्ता समूह सेसनहरू। प्रशिक्षकको समय व्यक्तिगत भेटका लागि रोकिन्छ।',
+  );
+  String get classDetails => _t('Class details', 'कक्षा विवरण');
+  String get cancelClass => _t('Cancel class', 'कक्षा रद्द गर्नुहोस्');
+  String get editClass => _t('Edit class', 'कक्षा सम्पादन');
+  String get addPatient => _t('Add patient', 'बिरामी थप्नुहोस्');
+  String get couldNotLoadRoster =>
+      _t('Could not load roster', 'सहभागी सूची लोड गर्न सकिएन');
+  String get noPatientsEnrolledYet =>
+      _t('No patients enrolled yet', 'अहिलेसम्म कोही बिरामी भर्ना छैनन्');
+  String get ledByUpper => _t('LED BY', 'प्रशिक्षक');
+  String get fullLabel => _t('Full', 'भरिएको');
+  String get attendedLabel => _t('Attended', 'उपस्थित');
+  String upcomingClassesUpper(int n) => isNepali
+      ? '$n आगामी कक्षा'
+      : (n == 1 ? '1 UPCOMING CLASS' : '$n UPCOMING CLASSES');
+
+  // ---------------------------------------------------------------------------
+  // Quick Actions & Host/Modal gaps
+  // ---------------------------------------------------------------------------
+  String get noActionsAvailable =>
+      _t('No actions available', 'कुनै कार्य उपलब्ध छैन');
+  String get qaNewPatient => _t('New Patient', 'नयाँ बिरामी');
+  String get qaNewPatientSub => _t('Intake & Register', 'दर्ता र विवरण');
+  String get qaBookSlot => _t('Book Slot', 'समय बुक');
+  String get qaBookSlotSub => _t('Schedule visit', 'भेट तय गर्नुहोस्');
+  String get qaEnquiries => _t('Enquiries', 'सोधपुछ');
+  String get qaEnquiriesSub => _t('Website leads', 'वेबसाइट सन्देश');
+  String get qaRecallList => _t('Recall list', 'पुनः सम्पर्क सूची');
+  String get qaRecallListSub => _t('Follow-up calls', 'फलोअप कलहरू');
+  String get qaWaitlist => _t('Waitlist', 'प्रतीक्षा सूची');
+  String get qaWaitlistSub => _t('Queued patients', 'पर्खिरहेका बिरामी');
+  String get qaClasses => _t('Classes', 'कक्षाहरू');
+  String get qaClassesSub => _t('Group sessions', 'समूह सेसनहरू');
+
+  String quickActionTitle(String id, String fallback) => switch (id) {
+    'new_patient' => qaNewPatient,
+    'book_slot' => qaBookSlot,
+    'enquiries' => qaEnquiries,
+    'recall_list' => qaRecallList,
+    'waitlist' => qaWaitlist,
+    'classes' => qaClasses,
+    _ => fallback,
+  };
+
+  String quickActionSubtitle(String id, String fallback) => switch (id) {
+    'new_patient' => qaNewPatientSub,
+    'book_slot' => qaBookSlotSub,
+    'enquiries' => qaEnquiriesSub,
+    'recall_list' => qaRecallListSub,
+    'waitlist' => qaWaitlistSub,
+    'classes' => qaClassesSub,
+    _ => fallback,
+  };
+
+  // Extra Day Book, Billing, Referrals, Audit Log, Patient Details gaps
+  String get undo => _t('Undo', 'पूर्ववत');
+  String get totalCollected => _t('Total collected', 'कुल उठेको रकम');
+  String get duesCollectedEarlier =>
+      _t('Dues collected (earlier bills)', 'उठेको पुरानो बाँकी');
+  String get duesCreatedToday =>
+      _t('Dues created today', 'आज सिर्जना भएको बाँकी');
+  String get addLabel => _t('Add', 'थप्नुहोस्');
+  String get noCollectionDataLoaded =>
+      _t('No collection data loaded.', 'कुनै संकलन डेटा लोड छैन।');
+  String get noExpensesOnDay =>
+      _t('No expenses on this day.', 'यस दिन कुनै खर्च छैन।');
+  String get collectionWholeDayNote => _t(
+    'Whole day. Paying from an advance is not new money and is left out.',
+    'पूरा दिन। अग्रिम रकमबाट भएको भुक्तानी नयाँ रकम नभएकोले समावेश छैन।',
+  );
+  String get shareDiagnosis => _t('Diagnosis', 'निदान');
+  String get shareTreatmentPlan => _t(
+    'Treatment plan summary (frequency, goals, precautions)',
+    'उपचार योजना सारांश (आवृत्ति, लक्ष्य, सावधानी)',
+  );
+  String get shareProgressCharts => _t(
+    'Progress charts (pain, outcome scores)',
+    'प्रगति चार्ट (दुखाइ, नतिजा स्कोर)',
+  );
+  String get shareAttendance => _t(
+    'Attendance (sessions attended, last and next visit)',
+    'हाजिरी (लिएका सेसन, पछिल्लो र अर्को भेट)',
+  );
+  String get shareDischargeSummary =>
+      _t('Discharge summary', 'डिस्चार्ज सारांश');
+  String get shareMonthlyEmail => _t(
+    "Email each doctor a summary of last month's referrals early in every Nepali month (free)",
+    'प्रत्येक नेपाली महिनाको सुरुमा डाक्टरलाई अघिल्लो महिनाको रेफरल सारांश इमेल गर्नुहोस् (निःशुल्क)',
+  );
+  String get progressReportEveryLabel => _t(
+    'Send a progress report every ... sessions',
+    'प्रत्येक ... सेसनमा प्रगति रिपोर्ट पठाउनुहोस्',
+  );
+  String get markDroppedAfterLabel => _t(
+    'Mark dropped after ... days without a visit',
+    '... दिनसम्म नआए छोडेको मान्नुहोस्',
+  );
+  String get contactAndAddress =>
+      _t('Contact & address', 'सम्पर्क र ठेगाना');
+  String get alternatePhone => _t('Alternate phone', 'वैकल्पिक फोन');
+  String get dateOfBirth => _t('Date of birth', 'जन्म मिति');
+  String get addressLabel => _t('Address', 'ठेगाना');
+  String get emergencyContact =>
+      _t('Emergency contact', 'आपतकालीन सम्पर्क');
+  String get relationLabel => _t('Relation', 'नाता');
+  String get assignedPhysio =>
+      _t('Assigned physio', 'तोकिएको फिजियो');
+  String get referredSource => _t('Referred source', 'स्रोत');
+  String get referringDoctor =>
+      _t('Referring doctor', 'रेफर गर्ने डाक्टर');
+  String get otherDetails => _t('Other details', 'अन्य विवरण');
+  String get occupationLabel => _t('Occupation', 'पेशा');
+  String get citizenshipNoLabel => _t('Citizenship no.', 'नागरिकता नं.');
+  String get bloodGroupLabel => _t('Blood group', 'रक्त समूह');
+  String get maritalStatusLabel => _t('Marital status', 'वैवाहिक स्थिति');
+  String get notesLabel => _t('Notes', 'टिप्पणी');
+  String get consentLabel => _t('Consent', 'सहमति');
+  String get givenLabel => _t('Given', 'दिइएको');
+  String get noLabel => _t('No', 'छैन');
+  String get copiedLabel => _t('Copied', 'कपी भयो');
+  String get ipAddressLabel => _t('IP address', 'IP ठेगाना');
+  String get deviceLabel => _t('Device', 'उपकरण');
+  String get recordLabel => _t('Record', 'रेकर्ड');
+  String get deleteDraftCampaign =>
+      _t('Delete draft campaign', 'ड्राफ्ट अभियान मेटाउनुहोस्');
+  String get campaignDeleted => _t('Campaign deleted.', 'अभियान मेटाइयो।');
+  String get unableToDeleteCampaign =>
+      _t('Unable to delete campaign.', 'अभियान मेटाउन सकिएन।');
+  String get unableToUpdateStatus => _t(
+    'Unable to update appointment status.',
+    'अपोइन्टमेन्ट अवस्था अपडेट गर्न सकिएन।',
+  );
+  String get noPhysiosAvailable =>
+      _t('No physiotherapists available', 'कुनै फिजियोथेरापिस्ट उपलब्ध छैन');
+  String weekdayShort(int index) => switch (index) {
+    0 => _t('Mon', 'सोम'),
+    1 => _t('Tue', 'मङ्गल'),
+    2 => _t('Wed', 'बुध'),
+    3 => _t('Thu', 'बिहि'),
+    4 => _t('Fri', 'शुक्र'),
+    5 => _t('Sat', 'शनि'),
+    _ => _t('Sun', 'आइत'),
+  };
+  String get nonTaxable => _t('Non-taxable', 'कर नलाग्ने');
+  String get taxable => _t('Taxable', 'कर लाग्ने');
 }
